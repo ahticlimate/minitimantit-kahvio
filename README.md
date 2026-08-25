@@ -28,6 +28,33 @@ npx netlify-cli dev
 `netlify dev` tarvitaan, koska se emuloi Blobs-säilön. Pelkkä staattinen palvelin
 näyttää sivun, mutta `/api/state` ei vastaa.
 
+## Nimet
+
+Vanhempi antaa oman etunimensä ja lapsen etunimen erikseen. Sivu yhdistää ne
+merkintöihin muotoon `Risto/Silja`. Jos lapsen nimeä ei anna, merkintä on pelkkä
+`Risto`. Nimet tallentuvat vain selaimen omaan muistiin, eivät palvelimelle —
+palvelin näkee vain valmiin merkinnän.
+
+## Uusi ottelu (ilmoittautumisten tyhjennys)
+
+**Muokkaa → Uusi ottelu…** tyhjentää kaikki ilmoittautumiset ja asettaa halutessa
+uuden päivän ja kellonajan. Rivit, tarvikkeet ja tuotteet säilyvät, joten listaa
+ei tarvitse rakentaa uudestaan joka otteluun.
+
+Tämä vaatii oman koodinsa — ei sitä, joka on jokaisen vanhemman linkissä:
+
+```bash
+npx netlify-cli env:set KAHVIO_RESET_KEY jarjestajankoodi
+```
+
+Ilman tätä muuttujaa tyhjennys ei ole käytössä lainkaan, ja sivu sanoo sen.
+Anna koodi vain niille, jotka järjestävät kahvion.
+
+Tyhjennys kirjoittaa edellisen tilan säilöön `kahvio` avaimelle `state-backup`.
+Jos joku tyhjentää vahingossa, edellinen lista on siis vielä olemassa — se pitää
+palauttaa käsin `state`-avaimen päälle. Varmuuskopioita säilyy vain yksi,
+viimeisin.
+
 ## Suojaus koodilla (valinnainen)
 
 Ilman asetuksia lista on auki kaikille, joilla on linkki. Lukitse se koodilla:
@@ -45,7 +72,7 @@ ei määrätietoista.
 
 Koko lista on yksi JSON-dokumentti Netlify Blobsissa. Selain ei kirjoita sitä suoraan,
 vaan lähettää **operaatioita** (`join`, `leave`, `edit`, `rename`, `addrow`, `delrow`,
-`event`). Palvelin soveltaa operaation ja palauttaa uuden tilan.
+`event`, `reset`). Palvelin soveltaa operaation ja palauttaa uuden tilan.
 
 Kaksi seurausta, jotka kannattaa tietää:
 

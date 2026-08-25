@@ -188,6 +188,12 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
 .diet[aria-pressed="true"]{border-style:solid; border-color:var(--acc); background:var(--acc-soft); color:var(--acc-ink)}
 .acts{display:flex; gap:8px; align-items:center; width:100%; flex-wrap:wrap}
 .acts .spacer{flex:1 1 auto}
+.note-line{flex:1 1 100%; margin:0; font-size:13px; line-height:1.45; color:var(--dim)}
+.banner .form .note-line{color:var(--banner-dim)}
+.banner .form .btn.ghost{color:var(--banner-dim); border-color:rgba(255,255,255,.16)}
+.banner .form .btn.ghost:hover{color:var(--banner-ink); border-color:rgba(255,255,255,.32)}
+.banner .form .btn.danger{color:var(--open); border-color:var(--open)}
+.banner .form .btn.danger:hover{background:rgba(255,255,255,.08)}
 
 /* ---------- notes / states ---------- */
 .notes{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
@@ -236,19 +242,46 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
   "use strict";
 
   var DIETS = ["laktoositon", "maidoton", "gluteeniton", "kasvis", "vegaaninen", "pähkinätön"];
-  var NAME_KEY = "minitimantit-nimi";
+  var NAME_KEY = "minitimantit-nimi";        // legacy single field, kept for migration
+  var PARENT_KEY = "minitimantit-vanhempi";
+  var CHILD_KEY = "minitimantit-lapsi";
   var CODE_KEY = "minitimantit-koodi";
   var API = "/api/state";
   var POLL_MS = 12000;
 
   var state = null;
-  var me = store(NAME_KEY) || "";
+  var parent = "", child = "", me = "";
   var code = "";
   var busy = false;
   var locked = false;       // server asked for a code we don't have
   var loadError = false;
-  var ui = { form: null, askName: false, editEvent: false, draftDiet: [] };
+  var ui = { form: null, askName: false, editEvent: false, reset: false, draftDiet: [] };
   var app = document.getElementById("app");
+
+  /* A sign-up reads "Risto/Silja": the parent who turns up, and whose child
+     they are there for. Both are kept apart on the device and joined for display. */
+  function joinName(p, c) {
+    p = String(p || "").trim();
+    c = String(c || "").trim();
+    return c ? p + "/" + c : p;
+  }
+  function splitName(who) {
+    who = String(who || "").trim();
+    var i = who.indexOf("/");
+    if (i > -1) return { parent: who.slice(0, i).trim(), child: who.slice(i + 1).trim() };
+    var m = who.match(/^(.*?)\s*\((.*)\)\s*$/);      // older "Risto (Silja)" entries
+    if (m) return { parent: m[1].trim(), child: m[2].trim() };
+    return { parent: who, child: "" };
+  }
+
+  (function () {
+    var p = store(PARENT_KEY), c = store(CHILD_KEY);
+    if (!p && !c) {
+      var old = store(NAME_KEY);                      // carry over a name saved before the split
+      if (old) { var s = splitName(old); p = s.parent; c = s.child; }
+    }
+    parent = p || ""; child = c || ""; me = joinName(parent, child);
+  })();
 
   /* the code may arrive in the link; keep it, then clean the address bar */
   (function () {
@@ -317,7 +350,13 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       if (r.status === 401) { var e = new Error("unauthorized"); e.code = "unauthorized"; throw e; }
-      if (!r.ok) { var e2 = new Error("http " + r.status); e2.code = "http"; throw e2; }
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (b) {
+          var e2 = new Error("http " + r.status);
+          e2.code = b.error || "http_" + r.status;
+          throw e2;
+        });
+      }
       return r.json();
     });
   }
@@ -341,14 +380,17 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
     api("POST", { t: t, p: p, id: rid() }).then(function (res) {
       busy = false;
       state = res.state;
-      ui.form = null; ui.editEvent = false; ui.draftDiet = [];
+      ui.form = null; ui.editEvent = false; ui.reset = false; ui.draftDiet = [];
       render();
       if (!res.applied) toast("Muutosta ei voitu tehdä — lista on ehkä muuttunut. Päivitetty näkymä.");
+      else if (t === "reset") toast("Ilmoittautumiset tyhjennetty. Lista on valmis seuraavaan otteluun.");
     }, function (err) {
       busy = false;
       if (err.code === "unauthorized") { locked = true; render(); return; }
       render();   /* the form stays open with its values, nothing is lost */
-      toast("Tallennus ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen.");
+      if (err.code === "reset_denied") toast("Väärä tyhjennyskoodi.");
+      else if (err.code === "reset_disabled") toast("Tyhjennys ei ole käytössä tällä sivustolla.");
+      else toast("Tallennus ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen.");
     });
   }
 
@@ -379,8 +421,10 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
   function fieldsHTML(f) {
     var out = "";
     if (f.showWho) {
-      out += '<div class="f wide"><label for="fi-who">Ilmoittautuja</label>' +
-        '<input type="text" id="fi-who" value="' + esc(f.who || "") + '" placeholder="Nimi"></div>';
+      out += '<div class="f"><label for="fi-parent">Vanhemman etunimi</label>' +
+        '<input type="text" id="fi-parent" value="' + esc(f.parent || "") + '" placeholder="Nimi"></div>';
+      out += '<div class="f"><label for="fi-child">Lapsen etunimi</label>' +
+        '<input type="text" id="fi-child" value="' + esc(f.child || "") + '" placeholder="valinnainen"></div>';
     }
     if (f.showName) {
       out += '<div class="f wide"><label for="fi-name">' + esc(f.nameLabel || "Nimi") + '</label>' +
@@ -462,6 +506,19 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
     var sp = t.indexOf(" ");
     var head = sp > 0 ? esc(t.slice(0, sp)) + ' <span class="light">' + esc(t.slice(sp + 1)) + "</span>" : esc(t);
 
+    if (ui.reset) {
+      var rs = ui.rs || {};
+      return '<div class="banner"><div class="eyebrow">Uusi ottelu</div><div class="form" style="margin-top:12px">' +
+        '<p class="note-line">Tyhjentää kaikki ilmoittautumiset. Rivit, tarvikkeet ja tuotteet säilyvät seuraavaa kertaa varten. Tätä ei voi perua.</p>' +
+        '<div class="f wide"><label for="rs-key">Tyhjennyskoodi</label><input type="text" id="rs-key" value="' + esc(rs.key || "") + '" placeholder="vain järjestäjälle"></div>' +
+        '<div class="f"><label for="rs-date">Uusi päivä</label><input type="text" id="rs-date" value="' + esc(rs.date || "") + '" placeholder="esim. 12.10."></div>' +
+        '<div class="f"><label for="rs-time">Uusi kello</label><input type="text" id="rs-time" value="' + esc(rs.time || "") + '" placeholder="esim. n. klo 16–19"></div>' +
+        '<div class="acts"><button class="btn danger sm" data-act="doreset"' + (busy ? " disabled" : "") + ">" +
+        (busy ? "Tyhjennetään…" : "Tyhjennä ilmoittautumiset") + "</button>" +
+        '<span class="spacer"></span><button class="btn ghost sm" data-act="cancel">Peruuta</button>' +
+        "</div></div></div>";
+    }
+
     if (ui.editEvent) {
       return '<div class="banner"><div class="eyebrow">Tapahtuman tiedot</div><div class="form" style="margin-top:12px">' +
         '<div class="f wide"><label for="ev-title">Otsikko</label><input type="text" id="ev-title" value="' + esc(ev.title) + '"></div>' +
@@ -469,7 +526,8 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
         '<div class="f"><label for="ev-date">Päivä</label><input type="text" id="ev-date" value="' + esc(ev.date) + '"></div>' +
         '<div class="f"><label for="ev-time">Kello</label><input type="text" id="ev-time" value="' + esc(ev.time) + '"></div>' +
         '<div class="f wide"><label for="ev-note">Lisätieto</label><input type="text" id="ev-note" value="' + esc(ev.note) + '"></div>' +
-        '<div class="acts"><span class="spacer"></span><button class="btn ghost sm" data-act="cancel">Peruuta</button>' +
+        '<div class="acts"><button class="btn ghost sm" data-act="startreset">Uusi ottelu…</button>' +
+        '<span class="spacer"></span><button class="btn ghost sm" data-act="cancel">Peruuta</button>' +
         '<button class="btn primary sm" data-act="saveevent"' + (busy ? " disabled" : "") + ">" +
         (busy ? "Tallennetaan…" : "Tallenna") + "</button></div></div></div>";
     }
@@ -487,8 +545,10 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
 
   function whoHTML() {
     if (!me || ui.askName) {
-      return '<div class="who ask"><span class="label">Kuka olet? Nimi näkyy muille vanhemmille.</span>' +
-        '<input type="text" id="who-input" value="' + esc(me) + '" placeholder="Etunimi ja lapsen nimi" style="flex:1 1 180px">' +
+      return '<div class="who ask"><span class="label" style="flex:1 1 100%">Kuka olet? Merkintäsi näkyy muille muodossa <strong>' +
+        esc(joinName(parent || "Vanhempi", child || "Lapsi")) + "</strong>.</span>" +
+        '<input type="text" id="who-parent" value="' + esc(parent) + '" placeholder="Vanhemman etunimi" style="flex:1 1 140px">' +
+        '<input type="text" id="who-child" value="' + esc(child) + '" placeholder="Lapsen etunimi" style="flex:1 1 140px">' +
         '<button class="btn primary sm" data-act="setname">Valmis</button></div>';
     }
     return '<div class="who"><span class="label">Olet</span><strong>' + esc(me) + "</strong>" +
@@ -576,7 +636,7 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
   }
   /* keep whatever is typed, so a failed save or a re-render never loses it */
   function grab(f) {
-    if (f.showWho) f.who = val("fi-who");
+    if (f.showWho) { f.parent = val("fi-parent"); f.child = val("fi-child"); }
     if (f.showName) f.name = val("fi-name");
     if (f.showWhen) f.when = val("fi-when");
     if (f.kind === "product") { f.qty = val("fi-qty"); f.price = val("fi-price"); }
@@ -602,16 +662,31 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
     if (act === "retry") { loadError = false; render(); refresh(); return; }
 
     if (act === "setname") {
-      var n = val("who-input");
-      if (!n) { toast("Nimi puuttuu."); return; }
-      me = n; store(NAME_KEY, me);
+      var p0 = val("who-parent"), c0 = val("who-child");
+      if (!p0) { toast("Vanhemman etunimi puuttuu."); return; }
+      parent = p0; child = c0; me = joinName(p0, c0);
+      store(PARENT_KEY, parent); store(CHILD_KEY, child); store(NAME_KEY, me);
       ui.askName = false; render();
       return;
     }
     if (act === "changename") { ui.askName = true; render(); return; }
-    if (act === "cancel") { ui.form = null; ui.editEvent = false; ui.draftDiet = []; render(); return; }
+    if (act === "cancel") { ui.form = null; ui.editEvent = false; ui.reset = false; ui.draftDiet = []; render(); return; }
 
-    if (act === "editevent") { ui.editEvent = true; ui.form = null; render(); return; }
+    if (act === "editevent") { ui.editEvent = true; ui.reset = false; ui.form = null; render(); return; }
+    if (act === "startreset") {
+      ui.reset = true; ui.editEvent = false; ui.form = null;
+      ui.rs = { key: "", date: "", time: "" };
+      render();
+      return;
+    }
+    if (act === "doreset") {
+      /* hold the typed values so a refused code does not clear the new date too */
+      ui.rs = { key: val("rs-key"), date: val("rs-date"), time: val("rs-time") };
+      if (!ui.rs.key) { toast("Kirjoita tyhjennyskoodi."); return; }
+      if (!confirm("Tyhjennetäänkö kaikki ilmoittautumiset? Tätä ei voi perua.")) return;
+      commit("reset", { key: ui.rs.key, date: ui.rs.date, time: ui.rs.time });
+      return;
+    }
     if (act === "saveevent") {
       commit("event", {
         event: {
@@ -655,9 +730,10 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
       state.sections.forEach(function (s) { s.rows.forEach(function (r) { if (r.id === rowId) sec1 = s; }); });
       ui.draftDiet = (sg.diet || []).slice();
       ui.editEvent = false;
+      var nm = splitName(sg.who);
       ui.form = {
         mode: "signup", row: rowId, sid: sid, kind: sec1 ? sec1.kind : "supply",
-        showWho: true, who: sg.who, qty: sg.qty, price: sg.price,
+        showWho: true, parent: nm.parent, child: nm.child, qty: sg.qty, price: sg.price,
         submit: "Tallenna", del: "delsignup", delLabel: "Poista merkintä"
       };
       render();
@@ -724,8 +800,8 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
       if (!f) return;
       grab(f);
       if (f.mode === "signup") {
-        if (!f.who) { toast("Nimi ei voi olla tyhjä."); return; }
-        commit("edit", { row: f.row, sid: f.sid, who: f.who, qty: f.qty, price: f.price, diet: ui.draftDiet.slice() });
+        if (!f.parent) { toast("Vanhemman etunimi ei voi olla tyhjä."); return; }
+        commit("edit", { row: f.row, sid: f.sid, who: joinName(f.parent, f.child), qty: f.qty, price: f.price, diet: ui.draftDiet.slice() });
       } else if (f.mode === "row") {
         if (!f.name) { toast("Rivin nimi ei voi olla tyhjä."); return; }
         commit("rename", { row: f.row, name: f.name, when: f.when });
@@ -751,7 +827,7 @@ input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border
 
   /* ---------------- live-ish updates ---------------- */
   function quiet() {
-    return !document.hidden && !busy && !ui.form && !ui.editEvent && !ui.askName && !locked && state;
+    return !document.hidden && !busy && !ui.form && !ui.editEvent && !ui.reset && !ui.askName && !locked && state;
   }
   setInterval(function () { if (quiet()) refresh(true); }, POLL_MS);
   document.addEventListener("visibilitychange", function () { if (quiet()) refresh(true); });

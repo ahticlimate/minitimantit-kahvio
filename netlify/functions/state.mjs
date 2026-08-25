@@ -34,9 +34,9 @@ const SEED = {
         {
           id: "r-valm", name: "Kioskin valmistelu", when: "klo 16–", target: 3,
           signups: [
-            { id: "p1", who: "Minna K (Suvi)", qty: "", price: "", diet: [] },
+            { id: "p1", who: "Minna K/Suvi", qty: "", price: "", diet: [] },
             { id: "p2", who: "Maija/Minttu", qty: "", price: "", diet: [] },
-            { id: "p3", who: "Risto (Silja)", qty: "", price: "", diet: [] }
+            { id: "p3", who: "Risto/Silja", qty: "", price: "", diet: [] }
           ]
         },
         { id: "r-myynti", name: "Kioskin myyntiaika", when: "klo 16.30–18.30", target: 3, signups: [] },
@@ -195,6 +195,17 @@ export function applyOp(state, op) {
       if (!state.event.title) state.event.title = SEED.event.title;
       break;
     }
+    /* Start the next match. Clears every sign-up but keeps the rows the
+       team has built up, so the list does not have to be rebuilt each time.
+       The handler has already checked the reset code before we get here. */
+    case "reset": {
+      for (const s of state.sections) {
+        for (const r of s.rows) r.signups = [];
+      }
+      if (p.date != null) state.event.date = clean(p.date);
+      if (p.time != null) state.event.time = clean(p.time);
+      break;
+    }
     default:
       return false;
   }
@@ -247,6 +258,16 @@ export default async (req) => {
     }
     if (!op || typeof op.t !== "string" || typeof op.id !== "string" || op.id.length > 40) {
       return json({ error: "bad_op" }, 400);
+    }
+
+    /* Clearing the sheet is the one irreversible action, so it needs its own
+       code — not the one every parent already has in their link. */
+    if (op.t === "reset") {
+      const need = process.env.KAHVIO_RESET_KEY;
+      if (!need) return json({ error: "reset_disabled" }, 403);
+      if (!op.p || op.p.key !== need) return json({ error: "reset_denied" }, 403);
+      delete op.p.key;                                  // never store the code
+      await store.setJSON("state-backup", state);       // one undo, by hand
     }
 
     const applied = applyOp(state, op);
