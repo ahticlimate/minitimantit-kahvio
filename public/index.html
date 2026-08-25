@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12312A">
+<title>Minitimanttien kahvio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312312A'/%3E%3Cpath d='M16 7l6.5 9L16 25 9.5 16z' fill='%235CC492'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#F1F2EE; --card:#FFFFFF; --ink:#14201A; --dim:#5A6A61; --faint:#8B978F;
+  --line:#DBDFD8; --line-2:#EAEDE8;
+  --acc:#1C6B4B; --acc-ink:#155238; --acc-soft:#E2EFE7; --on-acc:#FFFFFF;
+  --open:#B8541C; --open-ink:#93410F; --open-soft:#FAEADF;
+  --banner:#12312A; --banner-ink:#E9F1EB; --banner-dim:#93AFA1;
+  --shadow:0 1px 2px rgba(20,32,26,.05), 0 8px 24px -16px rgba(20,32,26,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1512; --card:#16201B; --ink:#E7EDE8; --dim:#9DAAA2; --faint:#78877E;
+    --line:#2A3830; --line-2:#202C26;
+    --acc:#5CC492; --acc-ink:#8BD9B3; --acc-soft:#15291F; --on-acc:#0C1310;
+    --open:#E08A4E; --open-ink:#EDA671; --open-soft:#2A1D13;
+    --banner:#14231C; --banner-ink:#E7EDE8; --banner-dim:#8DA396;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --card:#16201B; --ink:#E7EDE8; --dim:#9DAAA2; --faint:#78877E;
+  --line:#2A3830; --line-2:#202C26;
+  --acc:#5CC492; --acc-ink:#8BD9B3; --acc-soft:#15291F; --on-acc:#0C1310;
+  --open:#E08A4E; --open-ink:#EDA671; --open-soft:#2A1D13;
+  --banner:#14231C; --banner-ink:#E7EDE8; --banner-dim:#8DA396;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:400 16px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:780px; margin:0 auto; padding:18px 16px 72px; display:flex; flex-direction:column; gap:20px}
+@media (min-width:640px){ #app{padding:32px 24px 96px; gap:26px} }
+
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px; font-weight:500;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--faint);
+}
+
+/* ---------- banner ---------- */
+.banner{
+  background:var(--banner); color:var(--banner-ink); border-radius:14px;
+  padding:22px 20px; position:relative; overflow:hidden; box-shadow:var(--shadow);
+}
+.banner .eyebrow{color:var(--banner-dim)}
+.banner h1{
+  font-family:Archivo,"Arial Narrow",sans-serif; margin:8px 0 10px;
+  font-size:clamp(30px,8vw,46px); line-height:.96; letter-spacing:-.015em;
+  font-variation-settings:"wdth" 112,"wght" 800; text-transform:uppercase; text-wrap:balance;
+}
+.banner h1 .light{font-variation-settings:"wdth" 74,"wght" 400; opacity:.82}
+.banner .facts{
+  display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; color:var(--banner-dim);
+  letter-spacing:.04em;
+}
+.banner .facts b{color:var(--banner-ink); font-weight:500}
+.banner .note{
+  margin:14px 0 0; padding-top:13px; border-top:1px solid rgba(255,255,255,.14);
+  font-size:13.5px; line-height:1.45; color:var(--banner-dim); max-width:56ch;
+}
+.banner .edit{
+  position:absolute; top:14px; right:14px; background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16); color:var(--banner-ink);
+}
+.banner .edit:hover{background:rgba(255,255,255,.17)}
+.banner .form{background:rgba(0,0,0,.22); border-color:rgba(255,255,255,.16)}
+.banner .form label{color:var(--banner-dim)}
+
+.meter{margin-top:16px; display:flex; align-items:center; gap:12px}
+.meter .bar{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden}
+.meter .bar i{display:block; height:100%; background:var(--banner-ink); opacity:.85; border-radius:99px; transition:width .35s ease}
+.meter .num{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--banner-dim); white-space:nowrap}
+
+/* ---------- who am I ---------- */
+.who{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+}
+.who .label{font-size:14px; color:var(--dim)}
+.who strong{font-weight:600}
+.who.ask{border-color:var(--acc); background:var(--acc-soft)}
+
+/* ---------- sections ---------- */
+.sec{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow)}
+.sec > header{padding:15px 16px 13px; border-bottom:1px solid var(--line)}
+.sec > header .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+.sec h2{
+  margin:0; font-family:Archivo,sans-serif; font-variation-settings:"wdth" 100,"wght" 700;
+  font-size:15px; letter-spacing:.06em; text-transform:uppercase;
+}
+.sec .count{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--faint); white-space:nowrap}
+.sec .sub{margin:7px 0 0; font-size:13px; line-height:1.45; color:var(--dim); max-width:62ch}
+
+.row{
+  display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px 12px;
+  padding:13px 16px 13px 13px; border-left:3px solid transparent; border-bottom:1px solid var(--line-2);
+}
+.row:last-of-type{border-bottom:0}
+.row.is-open{border-left-color:var(--open); background:linear-gradient(90deg,var(--open-soft),transparent 55%)}
+.row.is-done{border-left-color:var(--acc)}
+.row .main{flex:1 1 210px; min-width:0; display:flex; gap:10px; align-items:flex-start}
+.row .name{font-size:15.5px; line-height:1.35; word-break:break-word}
+.row .when{display:block; margin-top:2px; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--faint)}
+.row .side{display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:flex-end; flex:1 1 auto}
+
+.dia{
+  flex:none; width:9px; height:9px; margin-top:6px; transform:rotate(45deg);
+  border:1.5px solid var(--open); border-radius:1px;
+}
+.row.is-done .dia{background:var(--acc); border-color:var(--acc)}
+
+.chip{
+  display:inline-flex; flex-wrap:wrap; align-items:center; gap:7px; max-width:100%;
+  padding:6px 10px; border-radius:99px; border:1px solid transparent;
+  background:var(--acc-soft); color:var(--acc-ink); font-size:13px; font-weight:500; line-height:1.25;
+}
+.chip.mine{border-color:var(--acc)}
+.chip .qty{font-family:"IBM Plex Mono",monospace; font-size:11.5px; opacity:.8; font-weight:400}
+.pen{
+  all:unset; cursor:pointer; font-size:13px; line-height:1; opacity:.55;
+  padding:2px 3px; border-radius:5px;
+}
+.pen:hover{opacity:1}
+.pen:focus-visible{outline:2px solid currentColor; outline-offset:2px}
+.row > .pen.more{align-self:center; color:var(--faint); font-size:17px; letter-spacing:1px; padding:2px 7px; border:1px solid transparent}
+.row > .pen.more:hover{color:var(--ink); border-color:var(--line); background:var(--card)}
+.tag{
+  display:inline-block; padding:3px 7px; border-radius:5px; border:1px solid var(--line);
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--dim); background:var(--paper);
+}
+.chips-diet{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; width:100%; justify-content:flex-end}
+
+button{font:inherit}
+.btn{
+  cursor:pointer; border-radius:9px; padding:7px 13px; font-size:13.5px; font-weight:500;
+  border:1px solid var(--line); background:var(--card); color:var(--ink); white-space:nowrap;
+  transition:background .15s ease, border-color .15s ease;
+}
+.btn:hover{border-color:var(--dim)}
+.btn:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.btn.primary{background:var(--acc); border-color:var(--acc); color:var(--on-acc)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.open{border-color:var(--open); color:var(--open-ink); background:transparent}
+.btn.ghost{background:transparent; color:var(--dim)}
+.btn.danger{background:transparent; border-color:var(--open); color:var(--open-ink)}
+.btn.danger:hover{background:var(--open-soft)}
+.btn.sm{padding:5px 10px; font-size:12.5px}
+.addrow{display:flex; justify-content:flex-start; padding:11px 16px; border-top:1px solid var(--line-2)}
+
+/* ---------- inline forms ---------- */
+.form{
+  width:100%; margin-top:2px; padding:13px; border-radius:11px;
+  background:var(--paper); border:1px solid var(--line);
+  display:flex; flex-wrap:wrap; gap:9px; align-items:flex-end;
+}
+.f{display:flex; flex-direction:column; gap:4px; flex:1 1 130px; min-width:0}
+.f.wide{flex:1 1 100%}
+.f label{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+input[type=text]{
+  font:inherit; font-size:14.5px; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; min-width:0;
+}
+input[type=text]:focus{outline:2px solid var(--acc); outline-offset:-1px; border-color:var(--acc)}
+.diets{display:flex; flex-wrap:wrap; gap:5px}
+.diet{
+  cursor:pointer; user-select:none; padding:5px 9px; border-radius:99px;
+  border:1px dashed var(--line); font-size:12px; color:var(--dim); background:var(--card);
+}
+.diet[aria-pressed="true"]{border-style:solid; border-color:var(--acc); background:var(--acc-soft); color:var(--acc-ink)}
+.acts{display:flex; gap:8px; align-items:center; width:100%; flex-wrap:wrap}
+.acts .spacer{flex:1 1 auto}
+
+/* ---------- notes / states ---------- */
+.notes{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
+.notes h2{margin:0 0 11px; font-family:Archivo,sans-serif; font-variation-settings:"wdth" 100,"wght" 700;
+  font-size:15px; letter-spacing:.06em; text-transform:uppercase}
+.notes ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px}
+.notes li{display:flex; gap:10px; font-size:14px; line-height:1.5; color:var(--dim)}
+.notes li .dia{margin-top:7px; border-color:var(--acc)}
+
+.foot{font-size:12px; color:var(--faint); text-align:center; line-height:1.6}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:22px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
+}
+.card h2{margin:0; font-family:Archivo,sans-serif; font-variation-settings:"wdth" 100,"wght" 700;
+  font-size:16px; letter-spacing:.04em; text-transform:uppercase}
+.card p{margin:0; font-size:14px; color:var(--dim); line-height:1.5}
+.card .go{display:flex; gap:9px; flex-wrap:wrap; align-items:center}
+.banner-msg{
+  border-radius:11px; padding:11px 14px; font-size:13.5px; line-height:1.45;
+  border:1px solid var(--open); background:var(--open-soft); color:var(--open-ink);
+}
+.toast{
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+  background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:99px;
+  font-size:13.5px; box-shadow:var(--shadow); z-index:9; max-width:calc(100% - 32px);
+}
+.saving{
+  display:inline-flex; align-items:center; gap:7px; font-family:"IBM Plex Mono",monospace;
+  font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--banner-dim);
+}
+.saving::before{
+  content:""; width:7px; height:7px; border-radius:99px; background:currentColor;
+  animation:pulse 1s ease-in-out infinite;
+}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body>
+
+<div id="app"><div class="card"><h2>Ladataan</h2><p>Haetaan kahvion listaa…</p></div></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DIETS = ["laktoositon", "maidoton", "gluteeniton", "kasvis", "vegaaninen", "pähkinätön"];
+  var NAME_KEY = "minitimantit-nimi";
+  var CODE_KEY = "minitimantit-koodi";
+  var API = "/api/state";
+  var POLL_MS = 12000;
+
+  var state = null;
+  var me = store(NAME_KEY) || "";
+  var code = "";
+  var busy = false;
+  var locked = false;       // server asked for a code we don't have
+  var loadError = false;
+  var ui = { form: null, askName: false, editEvent: false, draftDiet: [] };
+  var app = document.getElementById("app");
+
+  /* the code may arrive in the link; keep it, then clean the address bar */
+  (function () {
+    var fromUrl = new URLSearchParams(location.search).get("k");
+    if (fromUrl) {
+      code = fromUrl;
+      store(CODE_KEY, code);
+      history.replaceState(null, "", location.pathname);
+    } else {
+      code = store(CODE_KEY) || "";
+    }
+  })();
+
+  function store(k, v) {
+    try {
+      if (arguments.length > 1) { localStorage.setItem(k, v); return v; }
+      return localStorage.getItem(k);
+    } catch (e) { return null; }
+  }
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function rid() {
+    return "o" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+  }
+  function toast(msg) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 4200);
+  }
+  function findRow(id) {
+    for (var i = 0; i < state.sections.length; i++) {
+      var rows = state.sections[i].rows;
+      for (var j = 0; j < rows.length; j++) if (rows[j].id === id) return rows[j];
+    }
+    return null;
+  }
+  function findSection(id) {
+    for (var i = 0; i < state.sections.length; i++) if (state.sections[i].id === id) return state.sections[i];
+    return null;
+  }
+  function findSignup(rowId, sid) {
+    var row = findRow(rowId);
+    if (!row) return null;
+    for (var i = 0; i < row.signups.length; i++) if (row.signups[i].id === sid) return row.signups[i];
+    return null;
+  }
+
+  /* ---------------- server ---------------- */
+  function api(method, body) {
+    var headers = { accept: "application/json" };
+    if (code) headers["x-kahvio-key"] = code;
+    if (body) headers["content-type"] = "application/json";
+    return fetch(API, {
+      method: method,
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (r.status === 401) { var e = new Error("unauthorized"); e.code = "unauthorized"; throw e; }
+      if (!r.ok) { var e2 = new Error("http " + r.status); e2.code = "http"; throw e2; }
+      return r.json();
+    });
+  }
+
+  function refresh(silent) {
+    return api("GET").then(function (res) {
+      locked = false; loadError = false;
+      if (!state || res.state.rev !== state.rev) { state = res.state; render(); }
+      else if (!silent) render();
+    }, function (err) {
+      if (err.code === "unauthorized") { locked = true; render(); return; }
+      if (!state) { loadError = true; render(); }
+      else if (!silent) toast("Listan päivitys ei onnistunut. Tarkista verkkoyhteys.");
+    });
+  }
+
+  function commit(t, p) {
+    if (busy) return;
+    busy = true;
+    render();
+    api("POST", { t: t, p: p, id: rid() }).then(function (res) {
+      busy = false;
+      state = res.state;
+      ui.form = null; ui.editEvent = false; ui.draftDiet = [];
+      render();
+      if (!res.applied) toast("Muutosta ei voitu tehdä — lista on ehkä muuttunut. Päivitetty näkymä.");
+    }, function (err) {
+      busy = false;
+      if (err.code === "unauthorized") { locked = true; render(); return; }
+      render();   /* the form stays open with its values, nothing is lost */
+      toast("Tallennus ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen.");
+    });
+  }
+
+  /* ---------------- render ---------------- */
+  function slotStats() {
+    var done = 0, total = 0;
+    state.sections.forEach(function (sec) {
+      if (sec.kind === "product") return;
+      sec.rows.forEach(function (r) {
+        var t = r.target || 1;
+        total += t;
+        done += Math.min(r.signups.length, t);
+      });
+    });
+    return { done: done, total: total };
+  }
+
+  function chipHTML(row, sg) {
+    var mine = me && sg.who === me;
+    var bits = "";
+    if (sg.qty) bits += '<span class="qty">' + esc(sg.qty) + "</span>";
+    if (sg.price) bits += '<span class="qty">' + esc(sg.price) + "</span>";
+    return '<span class="chip' + (mine ? " mine" : "") + '">' + esc(sg.who) + bits +
+      '<button class="pen" data-act="editsignup" data-row="' + esc(row.id) + '" data-sid="' + esc(sg.id) +
+      '" title="Muokkaa tai poista" aria-label="Muokkaa tai poista merkintä: ' + esc(sg.who) + '">&#9998;</button></span>';
+  }
+
+  function fieldsHTML(f) {
+    var out = "";
+    if (f.showWho) {
+      out += '<div class="f wide"><label for="fi-who">Ilmoittautuja</label>' +
+        '<input type="text" id="fi-who" value="' + esc(f.who || "") + '" placeholder="Nimi"></div>';
+    }
+    if (f.showName) {
+      out += '<div class="f wide"><label for="fi-name">' + esc(f.nameLabel || "Nimi") + '</label>' +
+        '<input type="text" id="fi-name" value="' + esc(f.name || "") + '" placeholder="' + esc(f.namePh || "") + '"></div>';
+    }
+    if (f.showWhen) {
+      out += '<div class="f wide"><label for="fi-when">Tarkenne (esim. kellonaika)</label>' +
+        '<input type="text" id="fi-when" value="' + esc(f.when || "") + '" placeholder="valinnainen"></div>';
+    }
+    if (f.kind === "product") {
+      out += '<div class="f"><label for="fi-qty">Määrä</label><input type="text" id="fi-qty" value="' +
+        esc(f.qty || "") + '" placeholder="esim. 20 kpl"></div>';
+      out += '<div class="f"><label for="fi-price">Hinta</label><input type="text" id="fi-price" value="' +
+        esc(f.price || "") + '" placeholder="esim. 2 €"></div>';
+      out += '<div class="f wide"><label>Ruokavalio</label><div class="diets">';
+      DIETS.forEach(function (d) {
+        var on = ui.draftDiet.indexOf(d) !== -1;
+        out += '<button type="button" class="diet" data-act="diet" data-diet="' + esc(d) + '" aria-pressed="' +
+          (on ? "true" : "false") + '">' + esc(d) + "</button>";
+      });
+      out += "</div></div>";
+    }
+    return out;
+  }
+
+  function formHTML(f) {
+    var out = '<div class="form">' + fieldsHTML(f) + '<div class="acts">';
+    if (f.del) {
+      out += '<button class="btn danger sm" data-act="' + esc(f.del) + '">' + esc(f.delLabel) + "</button>";
+    }
+    out += '<span class="spacer"></span>' +
+      '<button class="btn ghost sm" data-act="cancel">Peruuta</button>' +
+      '<button class="btn primary sm" data-act="confirm"' + (busy ? " disabled" : "") + ">" +
+      esc(busy ? "Tallennetaan…" : (f.submit || "Tallenna")) + "</button></div></div>";
+    return out;
+  }
+
+  function rowHTML(sec, row) {
+    var target = row.target || 1;
+    var done = row.signups.length >= target;
+    var mine = false;
+    row.signups.forEach(function (s) { if (me && s.who === me) mine = true; });
+
+    var html = '<div class="row ' + (done ? "is-done" : "is-open") + '">';
+    html += '<div class="main"><span class="dia" aria-hidden="true"></span><div><span class="name">' + esc(row.name) + "</span>";
+    if (row.when) html += '<span class="when">' + esc(row.when) + "</span>";
+    if (!done && target > 1) html += '<span class="when">' + (target - row.signups.length) + " paikkaa vapaana</span>";
+    html += "</div></div>";
+
+    html += '<div class="side">';
+    row.signups.forEach(function (sg) { html += chipHTML(row, sg); });
+    /* products take as many bringers as want to bring them; a covered
+       task or supply does not need another */
+    if (!mine && (!done || sec.kind === "product")) {
+      html += '<button class="btn ' + (done ? "ghost" : "open") + ' sm" data-act="join" data-row="' + esc(row.id) +
+        '" data-sec="' + esc(sec.id) + '">' + esc(sec.cta) + "</button>";
+    }
+    html += "</div>";
+    html += '<button class="pen more" data-act="editrow" data-row="' + esc(row.id) +
+      '" title="Muokkaa tai poista rivi" aria-label="Muokkaa tai poista rivi: ' + esc(row.name) + '">&#8943;</button>';
+
+    var diets = [];
+    row.signups.forEach(function (sg) { (sg.diet || []).forEach(function (d) { if (diets.indexOf(d) === -1) diets.push(d); }); });
+    if (diets.length) {
+      html += '<div class="chips-diet">';
+      diets.forEach(function (d) { html += '<span class="tag">' + esc(d) + "</span>"; });
+      html += "</div>";
+    }
+
+    if (ui.form && ui.form.row === row.id && ui.form.mode !== "addrow") html += formHTML(ui.form);
+    html += "</div>";
+    return html;
+  }
+
+  function bannerHTML() {
+    var ev = state.event, st = slotStats();
+    var pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    var t = String(ev.title || "");
+    var sp = t.indexOf(" ");
+    var head = sp > 0 ? esc(t.slice(0, sp)) + ' <span class="light">' + esc(t.slice(sp + 1)) + "</span>" : esc(t);
+
+    if (ui.editEvent) {
+      return '<div class="banner"><div class="eyebrow">Tapahtuman tiedot</div><div class="form" style="margin-top:12px">' +
+        '<div class="f wide"><label for="ev-title">Otsikko</label><input type="text" id="ev-title" value="' + esc(ev.title) + '"></div>' +
+        '<div class="f"><label for="ev-place">Paikka</label><input type="text" id="ev-place" value="' + esc(ev.place) + '"></div>' +
+        '<div class="f"><label for="ev-date">Päivä</label><input type="text" id="ev-date" value="' + esc(ev.date) + '"></div>' +
+        '<div class="f"><label for="ev-time">Kello</label><input type="text" id="ev-time" value="' + esc(ev.time) + '"></div>' +
+        '<div class="f wide"><label for="ev-note">Lisätieto</label><input type="text" id="ev-note" value="' + esc(ev.note) + '"></div>' +
+        '<div class="acts"><span class="spacer"></span><button class="btn ghost sm" data-act="cancel">Peruuta</button>' +
+        '<button class="btn primary sm" data-act="saveevent"' + (busy ? " disabled" : "") + ">" +
+        (busy ? "Tallennetaan…" : "Tallenna") + "</button></div></div></div>";
+    }
+
+    var h = '<div class="banner"><button class="btn sm edit" data-act="editevent">Muokkaa</button>';
+    h += '<div class="eyebrow">Joukkueen kahviovuoro</div><h1>' + head + "</h1>";
+    h += '<div class="facts mono"><span><b>' + esc(ev.place) + "</b></span><span>" + esc(ev.date) +
+      "</span><span>" + esc(ev.time) + "</span></div>";
+    if (ev.note) h += '<p class="note">' + esc(ev.note) + "</p>";
+    h += '<div class="meter"><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="num">' + st.done + "/" + st.total + " vuoroa ja tarviketta katettu</div></div>";
+    if (busy) h += '<div class="meter"><span class="saving">Tallennetaan</span></div>';
+    return h + "</div>";
+  }
+
+  function whoHTML() {
+    if (!me || ui.askName) {
+      return '<div class="who ask"><span class="label">Kuka olet? Nimi näkyy muille vanhemmille.</span>' +
+        '<input type="text" id="who-input" value="' + esc(me) + '" placeholder="Etunimi ja lapsen nimi" style="flex:1 1 180px">' +
+        '<button class="btn primary sm" data-act="setname">Valmis</button></div>';
+    }
+    return '<div class="who"><span class="label">Olet</span><strong>' + esc(me) + "</strong>" +
+      '<button class="btn ghost sm" data-act="changename" style="margin-left:auto">Vaihda nimi</button></div>';
+  }
+
+  function render() {
+    if (locked) {
+      app.innerHTML = '<div class="card"><h2>Joukkueen koodi</h2>' +
+        "<p>Tämä lista on suojattu koodilla. Kysy koodi joukkueen viestiryhmästä.</p>" +
+        '<div class="go"><input type="text" id="code-input" placeholder="Koodi" style="flex:1 1 160px">' +
+        '<button class="btn primary" data-act="setcode">Avaa lista</button></div></div>';
+      focusFirst();
+      return;
+    }
+    if (!state) {
+      app.innerHTML = loadError
+        ? '<div class="card"><h2>Lista ei latautunut</h2><p>Yhteys palvelimeen ei onnistunut. Tarkista verkkoyhteys.</p>' +
+          '<div class="go"><button class="btn primary" data-act="retry">Yritä uudelleen</button></div></div>'
+        : '<div class="card"><h2>Ladataan</h2><p>Haetaan kahvion listaa…</p></div>';
+      return;
+    }
+
+    var html = bannerHTML() + whoHTML();
+
+    state.sections.forEach(function (sec) {
+      var count;
+      if (sec.kind === "product") {
+        var n = 0;
+        sec.rows.forEach(function (r) { if (r.signups.length) n++; });
+        count = n + " / " + sec.rows.length + " tuotetta luvattu";
+      } else {
+        var d = 0, t = 0;
+        sec.rows.forEach(function (r) { var x = r.target || 1; t += x; d += Math.min(r.signups.length, x); });
+        count = d + " / " + t;
+      }
+      html += '<section class="sec"><header><div class="top"><h2>' + esc(sec.title) +
+        '</h2><span class="count">' + esc(count) + "</span></div>";
+      if (sec.sub) html += '<p class="sub">' + esc(sec.sub) + "</p>";
+      html += "</header>";
+      sec.rows.forEach(function (row) { html += rowHTML(sec, row); });
+      if (sec.addLabel) {
+        if (ui.form && ui.form.mode === "addrow" && ui.form.sec === sec.id) {
+          html += '<div class="addrow">' + formHTML(ui.form) + "</div>";
+        } else {
+          html += '<div class="addrow"><button class="btn sm" data-act="addrow" data-sec="' + esc(sec.id) +
+            '">+ ' + esc(sec.addLabel) + "</button></div>";
+        }
+      }
+      html += "</section>";
+    });
+
+    html += '<div class="notes"><h2>Tärkeää</h2><ul>';
+    state.notes.forEach(function (n) {
+      html += '<li><span class="dia" aria-hidden="true"></span><span>' + esc(n) + "</span></li>";
+    });
+    html += "</ul></div>";
+    html += '<p class="foot">Merkitse rivi, niin muut vanhemmat näkevät sen hetkessä.<br>' +
+      'Kynästä &#9998; muokkaat tai poistat merkinnän tai koko rivin.</p>';
+
+    app.innerHTML = html;
+    focusFirst();
+  }
+
+  function focusFirst() {
+    var el = app.querySelector('.form input[type=text], .who.ask input[type=text], .card input[type=text]');
+    if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+  }
+
+  /* ---------------- interaction ---------------- */
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+  function needName() {
+    if (me) return false;
+    ui.askName = true;
+    render();
+    toast("Kirjoita ensin nimesi.");
+    return true;
+  }
+  function productKind(secId) {
+    var sec = findSection(secId);
+    return sec ? sec.kind : "supply";
+  }
+  /* keep whatever is typed, so a failed save or a re-render never loses it */
+  function grab(f) {
+    if (f.showWho) f.who = val("fi-who");
+    if (f.showName) f.name = val("fi-name");
+    if (f.showWhen) f.when = val("fi-when");
+    if (f.kind === "product") { f.qty = val("fi-qty"); f.price = val("fi-price"); }
+    return f;
+  }
+
+  app.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    var rowId = btn.getAttribute("data-row");
+    var secId = btn.getAttribute("data-sec");
+    var sid = btn.getAttribute("data-sid");
+
+    if (act === "setcode") {
+      var c = val("code-input");
+      if (!c) { toast("Kirjoita koodi."); return; }
+      code = c; store(CODE_KEY, c);
+      locked = false; render();
+      refresh();
+      return;
+    }
+    if (act === "retry") { loadError = false; render(); refresh(); return; }
+
+    if (act === "setname") {
+      var n = val("who-input");
+      if (!n) { toast("Nimi puuttuu."); return; }
+      me = n; store(NAME_KEY, me);
+      ui.askName = false; render();
+      return;
+    }
+    if (act === "changename") { ui.askName = true; render(); return; }
+    if (act === "cancel") { ui.form = null; ui.editEvent = false; ui.draftDiet = []; render(); return; }
+
+    if (act === "editevent") { ui.editEvent = true; ui.form = null; render(); return; }
+    if (act === "saveevent") {
+      commit("event", {
+        event: {
+          title: val("ev-title") || state.event.title,
+          place: val("ev-place"), date: val("ev-date"),
+          time: val("ev-time"), note: val("ev-note")
+        }
+      });
+      return;
+    }
+
+    if (act === "diet") {
+      if (ui.form) grab(ui.form);
+      var d = btn.getAttribute("data-diet");
+      var i = ui.draftDiet.indexOf(d);
+      if (i === -1) ui.draftDiet.push(d); else ui.draftDiet.splice(i, 1);
+      btn.setAttribute("aria-pressed", i === -1 ? "true" : "false");
+      return;
+    }
+
+    /* --- sign up --- */
+    if (act === "join") {
+      if (needName()) return;
+      var kind = productKind(secId);
+      ui.draftDiet = [];
+      ui.editEvent = false;
+      if (kind === "product") {
+        ui.form = { mode: "join", row: rowId, sec: secId, kind: "product", submit: "Merkitse minut" };
+        render();
+      } else {
+        commit("join", { row: rowId, who: me });
+      }
+      return;
+    }
+
+    /* --- edit or remove one sign-up (any section, anyone's) --- */
+    if (act === "editsignup") {
+      var sg = findSignup(rowId, sid);
+      if (!sg) return;
+      var sec1 = null;
+      state.sections.forEach(function (s) { s.rows.forEach(function (r) { if (r.id === rowId) sec1 = s; }); });
+      ui.draftDiet = (sg.diet || []).slice();
+      ui.editEvent = false;
+      ui.form = {
+        mode: "signup", row: rowId, sid: sid, kind: sec1 ? sec1.kind : "supply",
+        showWho: true, who: sg.who, qty: sg.qty, price: sg.price,
+        submit: "Tallenna", del: "delsignup", delLabel: "Poista merkintä"
+      };
+      render();
+      return;
+    }
+    if (act === "delsignup") {
+      var f0 = ui.form;
+      if (!f0) return;
+      var sg0 = findSignup(f0.row, f0.sid);
+      if (sg0 && !(me && sg0.who === me) && !confirm("Poistetaanko " + sg0.who + " tästä?")) return;
+      commit("leave", { row: f0.row, sid: f0.sid });
+      return;
+    }
+
+    /* --- edit or remove a whole row (any section) --- */
+    if (act === "editrow") {
+      var row = findRow(rowId);
+      if (!row) return;
+      ui.draftDiet = [];
+      ui.editEvent = false;
+      ui.form = {
+        mode: "row", row: rowId, kind: "row",
+        showName: true, nameLabel: "Rivin nimi", name: row.name,
+        showWhen: true, when: row.when || "",
+        submit: "Tallenna", del: "delrow", delLabel: "Poista rivi"
+      };
+      render();
+      return;
+    }
+    if (act === "delrow") {
+      var f1 = ui.form;
+      if (!f1) return;
+      var row1 = findRow(f1.row);
+      if (!row1) return;
+      var msg = row1.signups.length
+        ? 'Poistetaanko rivi "' + row1.name + '"? Siihen on ilmoittautunut ' + row1.signups.length +
+          (row1.signups.length === 1 ? " henkilö." : " henkilöä.")
+        : 'Poistetaanko rivi "' + row1.name + '"?';
+      if (!confirm(msg)) return;
+      commit("delrow", { row: f1.row });
+      return;
+    }
+
+    /* --- add a row --- */
+    if (act === "addrow") {
+      if (needName()) return;
+      var kind2 = productKind(secId);
+      ui.draftDiet = [];
+      ui.editEvent = false;
+      ui.form = {
+        mode: "addrow", row: null, sec: secId, kind: kind2,
+        showName: true,
+        nameLabel: kind2 === "product" ? "Mitä tuot myyntiin?" : "Mitä lisätään?",
+        namePh: kind2 === "product" ? "esim. Korvapuustit" : "esim. Roskapussit",
+        submit: "Lisää ja merkitse minut"
+      };
+      render();
+      return;
+    }
+
+    /* --- save whichever form is open --- */
+    if (act === "confirm") {
+      var f = ui.form;
+      if (!f) return;
+      grab(f);
+      if (f.mode === "signup") {
+        if (!f.who) { toast("Nimi ei voi olla tyhjä."); return; }
+        commit("edit", { row: f.row, sid: f.sid, who: f.who, qty: f.qty, price: f.price, diet: ui.draftDiet.slice() });
+      } else if (f.mode === "row") {
+        if (!f.name) { toast("Rivin nimi ei voi olla tyhjä."); return; }
+        commit("rename", { row: f.row, name: f.name, when: f.when });
+      } else if (f.mode === "join") {
+        commit("join", { row: f.row, who: me, qty: f.qty, price: f.price, diet: ui.draftDiet.slice() });
+      } else if (f.mode === "addrow") {
+        if (!f.name) { toast("Anna nimi."); return; }
+        commit("addrow", { sec: f.sec, name: f.name, who: me, qty: f.qty, price: f.price, diet: ui.draftDiet.slice() });
+      }
+      return;
+    }
+  });
+
+  app.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (!e.target.matches || !e.target.matches('input[type="text"]')) return;
+    e.preventDefault();
+    var scope = e.target.closest(".form, .who, .card");
+    if (!scope) return;
+    var go = scope.querySelector('[data-act="confirm"], [data-act="saveevent"], [data-act="setname"], [data-act="setcode"]');
+    if (go) go.click();
+  });
+
+  /* ---------------- live-ish updates ---------------- */
+  function quiet() {
+    return !document.hidden && !busy && !ui.form && !ui.editEvent && !ui.askName && !locked && state;
+  }
+  setInterval(function () { if (quiet()) refresh(true); }, POLL_MS);
+  document.addEventListener("visibilitychange", function () { if (quiet()) refresh(true); });
+  window.addEventListener("online", function () { refresh(true); });
+
+  render();
+  refresh();
+})();
+</script>
+</body>
+</html>
