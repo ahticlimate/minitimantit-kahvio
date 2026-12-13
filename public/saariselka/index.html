@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081230">
+<title>Mika ja Risto Saariselällä</title>
+<meta name="claude:search" content="Selainpeli, jossa kaksi kaverusta viettää päivän lappilaisessa hiihtokeskuksessa revontulten alla. Viisi minipeliä: kaverin hoputtaminen sohvalta, hiihto kovassa pakkasessa esteitä väistellen, treffisovelluksen salainen asennus kaverin puhelimeen, karaoke-rytmipeli ja vitsien ajoittaminen baarissa. Piirretty yöllinen tunnelma, tähdet ja ennätykset tallentuvat selaimeen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050a1c;overflow:hidden}
+body{display:grid;place-items:center;font:16px/1.45 Rubik,system-ui,sans-serif;color:#f4f7ff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#stage{position:relative;overflow:hidden;background:#081230;box-shadow:0 0 0 1px #1c2a55,0 30px 80px -30px #000}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none}
+#ui>*{pointer-events:auto}
+.panel{position:absolute;background:rgba(7,14,38,.93);border:2px solid #2b3f7a;border-radius:20px;padding:22px 26px;box-shadow:0 20px 50px -20px #000}
+.center{left:50%;top:50%;transform:translate(-50%,-50%)}
+h1,h2,h3{font-family:"Baloo 2",Rubik,sans-serif;margin:0;line-height:1.05}
+h1{font-size:52px;font-weight:800;color:#fff}
+h2{font-size:34px;font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:8px 0}
+.dim{color:#a9b6dd}
+.acc{color:#ffb03b}
+.btn{font:700 20px/1 "Baloo 2",Rubik,sans-serif;background:#ff8a3d;color:#1d0e02;border:0;border-radius:14px;padding:12px 22px 10px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #b4561a}
+.btn:hover{background:#ffa05e}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b4561a}
+.btn:focus-visible,.opt:focus-visible,.ch:focus-visible{outline:3px solid #6dfcc0;outline-offset:3px}
+.btn.ghost{background:#1c2a55;color:#e7edff;box-shadow:0 4px 0 #0c1533}
+.btn.small{font-size:15px;min-height:36px;padding:8px 14px 6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.howto{background:#101d48;border-radius:12px;padding:12px 14px;margin:14px 0 18px;font-size:15px;color:#d5def8}
+.top{position:absolute;top:10px;right:12px;display:flex;gap:8px}
+.chs{display:grid;gap:9px}
+.ch{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;background:#101d48;border:2px solid #24356e;border-radius:14px;padding:9px 14px;color:#fff;cursor:pointer;font:inherit;min-height:56px}
+.ch:hover:not([disabled]){border-color:#ff8a3d;background:#16255a}
+.ch[disabled]{opacity:.45;cursor:not-allowed}
+.ch .t{font:700 18px "Baloo 2",sans-serif;color:#6dfcc0}
+.ch .n{font:700 19px/1.1 "Baloo 2",sans-serif}
+.ch .pl{font-size:13px;color:#a9b6dd}
+.st{font-size:22px;letter-spacing:2px;color:#ffb03b;white-space:nowrap}
+.st i{font-style:normal;color:#34437a}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#101d48;border:2px solid #2b3f7a;border-radius:12px;padding:10px 12px;color:#fff;font:500 15px/1.3 Rubik,sans-serif;cursor:pointer;min-height:44px}
+.opt:hover{border-color:#ff8a3d;background:#16255a}
+.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#ff8a3d;color:#1d0e02;font-family:"Baloo 2";font-size:16px}
+.big{font:800 64px/1 "Baloo 2",sans-serif;color:#ffb03b}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas><div id="ui"></div></div>
+<script>
+{
+const W=960,H=540;
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ui=document.getElementById('ui');
+function resize(){const k=Math.min(innerWidth/W,innerHeight/H);const w=Math.floor(W*k),h=Math.floor(H*k);stage.style.width=w+'px';stage.style.height=h+'px';const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ui.style.transform=`scale(${w/W})`;}
+addEventListener('resize',resize);resize();
+
+/* ---------- helpers ---------- */
+const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function F(size,w=800){ctx.font=`${w} ${size}px "Baloo 2", Rubik, system-ui, sans-serif`;}
+function txt(t,x,y,o={}){F(o.size||20,o.w||800);ctx.textAlign=o.align||'center';ctx.textBaseline=o.base||'middle';if(o.stroke){ctx.lineWidth=o.sw||6;ctx.strokeStyle=o.stroke;ctx.lineJoin='round';ctx.strokeText(t,x,y);}ctx.fillStyle=o.col||'#fff';ctx.fillText(t,x,y);}
+function wrap(t,maxW){const words=t.split(' ');const out=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test}if(line)out.push(line);return out;}
+function bubble(x,y,t,o={}){const size=o.size||17;F(size,700);const lines=wrap(t,o.maxW||230);const lh=size*1.18;let w=0;for(const l of lines)w=Math.max(w,ctx.measureText(l).width);w+=26;const h=lines.length*lh+16;let bx=clamp(x-w/2,8,W-w-8);const by=y-h-14;ctx.fillStyle=o.bg||'#fff';rr(bx,by,w,h,14);ctx.beginPath();ctx.moveTo(clamp(x-9,bx+10,bx+w-28),by+h-1);ctx.lineTo(clamp(x+9,bx+28,bx+w-10),by+h-1);ctx.lineTo(clamp(x,bx+14,bx+w-14),y);ctx.fill();ctx.fillStyle=o.col||'#14183a';ctx.textAlign='left';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,bx+13,by+9+i*lh));}
+function bar(x,y,w,h,f,col,label,o={}){ctx.fillStyle='rgba(5,10,30,.75)';rr(x-3,y-3,w+6,h+6,(h+6)/2);ctx.fillStyle=o.back||'#1c2a55';rr(x,y,w,h,h/2);if(f>0){ctx.fillStyle=col;rr(x,y,Math.max(h,w*clamp(f,0,1)),h,h/2);}if(label)txt(label,x+w/2,y+h/2+1,{size:Math.min(18,h-2),col:'#fff',stroke:'rgba(0,0,0,.55)',sw:4});}
+
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+try{muted=localStorage.getItem('mr-saariselka-mute')==='1'}catch(e){}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC;}
+function tone(f,dur=.15,type='square',vol=.06,when=0,slide=0){const a=ac();if(!a||muted)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03);}
+let NB=null;
+function noise(dur=.06,vol=.04,freq=6000){const a=ac();if(!a||muted)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=freq;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02);}
+const sfx={
+ click:()=>tone(880,.05,'square',.035),
+ ok:()=>{tone(660,.08,'square',.05);tone(990,.12,'square',.05,.07)},
+ bad:()=>tone(180,.28,'sawtooth',.06,0,.5),
+ pop:()=>tone(520,.07,'triangle',.08,0,1.8),
+ win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.2,'square',.06,i*.11)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.15)),
+ creak:()=>{tone(140,.6,'sawtooth',.04,0,1.6);tone(95,.6,'square',.02,.05,1.3)},
+ steam:()=>noise(.7,.08,1500),
+ laugh:(n=4)=>{for(let i=0;i<n;i++)tone(R(380,520),.09,'triangle',.07,i*.12,.8)},
+ cricket:()=>{for(let i=0;i<6;i++)tone(4200,.03,'sine',.03,i*.07+(i>2?.25:0))},
+ buzz:()=>{tone(120,.12,'square',.05);tone(120,.12,'square',.05,.16)},
+};
+
+/* ---------- save ---------- */
+const SKEY='mika-risto-saariselka-v1';
+let save={stars:{}};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.stars)save=s}catch(e){}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
+
+/* ---------- input ---------- */
+const down=new Set();let uiPrimary=null;
+addEventListener('keydown',e=>{
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(e.repeat){return}
+ down.add(e.code);
+ if((e.code==='Enter'||e.code==='Space')&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
+ if(uiPrimary&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();const f=uiPrimary;f();return}
+ scene&&scene.key&&!scene.done&&scene.key(e.code);
+});
+addEventListener('keyup',e=>{down.delete(e.code);scene&&scene.keyup&&scene.keyup(e.code)});
+addEventListener('blur',()=>{down.clear();scene&&scene.release&&scene.release()});
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+let pdown=false;
+cv.addEventListener('pointerdown',e=>{ac();pdown=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const [x,y]=pos(e);scene&&scene.tap&&!scene.done&&scene.tap(x,y);});
+cv.addEventListener('pointermove',e=>{if(!pdown)return;const [x,y]=pos(e);scene&&scene.move&&!scene.done&&scene.move(x,y);});
+const up=()=>{pdown=false;scene&&scene.release&&scene.release()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ---------- ui ---------- */
+function clearUI(){ui.innerHTML='';uiPrimary=null;}
+function el(html,cls,style){const d=document.createElement('div');d.className=cls||'';if(style)d.style.cssText=style;d.innerHTML=html;ui.appendChild(d);d.addEventListener('pointerdown',e=>e.stopPropagation());return d;}
+function on(root,sel,fn){root.querySelectorAll(sel).forEach(b=>b.addEventListener('click',e=>{ac();sfx.click();b.blur();fn(b,e)}));}
+function topBar(){const d=el(`<button class="btn small ghost" data-a="mute">${muted?'Ääni: pois':'Ääni: päällä'}</button><button class="btn small ghost" data-a="map">Kartalle</button>`,'top');on(d,'[data-a=mute]',b=>{muted=!muted;try{localStorage.setItem('mr-saariselka-mute',muted?'1':'0')}catch(e){}b.textContent=muted?'Ääni: pois':'Ääni: päällä'});on(d,'[data-a=map]',()=>go(MapScene()));return d;}
+const starsHTML=n=>`<span class="st">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+
+/* ---------- world drawing ---------- */
+const STARS=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*300,r:Math.random()<.15?2:1,f:R(.5,2),p:R(0,6)}));
+const FLAKES=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,v:R(18,50),s:R(1,2.6),p:R(0,6)}));
+function sky(t,a='#060f2c',b='#1a2f68',aur=1){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff';for(const s of STARS){ctx.globalAlpha=.35+.65*Math.abs(Math.sin(t*s.f+s.p));ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;
+ if(aur)aurora(t,aur);
+}
+function aurora(t,k=1){
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let n=0;n<3;n++){
+  const top=x=>70+n*22+Math.sin(x*.006+t*.35+n*1.7)*34+Math.sin(x*.017-t*.6+n)*12;
+  const gr=ctx.createLinearGradient(0,20,0,250);const c=n===2?'150,120,255':'70,255,170';
+  gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(.35,`rgba(${c},${(.26-n*.06)*k})`);gr.addColorStop(1,`rgba(${c},0)`);
+  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,top(0)-50);
+  for(let x=0;x<=W;x+=24)ctx.lineTo(x,top(x)-50);
+  for(let x=W;x>=0;x-=24)ctx.lineTo(x,top(x)+70+Math.sin(x*.03+t)*16);
+  ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
+function hills(base,amp,col,seed,snow){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=12){ctx.lineTo(x,base-amp*(.55+.45*Math.sin(x*.004+seed))*(.6+.4*Math.sin(x*.011+seed*2)))}ctx.lineTo(W,H);ctx.fill();}
+function snowfall(dt,t,a=1){ctx.fillStyle='#fff';ctx.globalAlpha=.8*a;for(const f of FLAKES){f.y+=f.v*dt;f.x+=Math.sin(t+f.p)*12*dt;if(f.y>H){f.y=-5;f.x=Math.random()*W}circ(f.x,f.y,f.s)}ctx.globalAlpha=1;}
+function pine(x,y,s,col='#173b35',snow=true){ctx.fillStyle='#3a2a1e';ctx.fillRect(x-3*s,y-8*s,6*s,10*s);for(let i=0;i<3;i++){const w=(26-i*6)*s,yy=y-8*s-i*14*s;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-w,yy);ctx.lineTo(x+w,yy);ctx.lineTo(x,yy-24*s);ctx.fill();if(snow){ctx.fillStyle='#eef6ff';ctx.beginPath();ctx.moveTo(x-w*.5,yy-12*s);ctx.lineTo(x,yy-24*s);ctx.lineTo(x+w*.5,yy-12*s);ctx.lineTo(x+w*.2,yy-9*s);ctx.lineTo(x,yy-13*s);ctx.lineTo(x-w*.2,yy-9*s);ctx.fill();}}}
+
+/* character: x,y = feet */
+const MIKA={hat:'#e0393e',jacket:'#f08a24',beard:'#7a4a26',pants:'#2a3352',name:'Mika'};
+const RISTO={hat:'#2f7de1',jacket:'#2bb3a3',glasses:true,pants:'#1f2a44',name:'Risto'};
+const HANNA={hair:'#3b2416',long:true,jacket:'#d8436b',skin:'#f0c39a',pants:'#2a2240'};
+const KAISA={hair:'#e8c36a',long:true,jacket:'#3aa2d6',skin:'#f6d2b2',pants:'#26314f'};
+function guy(x,y,o={}){
+ const s=o.s||1;ctx.save();ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot);ctx.scale(s*(o.flip?-1:1),s);
+ const jk=o.jacket||'#c33',skin=o.skin||'#f1c7a1';
+ if(!o.noLegs){ctx.fillStyle=o.pants||'#2b3550';rr(-15,-46,13,42,5);rr(2,-46,13,42,5);ctx.fillStyle='#17171f';rr(-18,-9,17,10,4);rr(1,-9,17,10,4);}
+ if(o.hair&&o.long){ctx.fillStyle=o.hair;rr(-24,-124,48,58,14);}
+ ctx.fillStyle=jk;rr(-22,-98,44,58,14);ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(-1,-94,2,50);
+ const arm=(sx,ang)=>{ctx.save();ctx.translate(sx,-88);ctx.rotate(ang);ctx.fillStyle=jk;rr(-6.5,-2,13,40,6.5);ctx.fillStyle=o.mitt||'#2a2a35';circ(0,40,7.5);ctx.restore();};
+ const a=o.arms||[.15,-.15];arm(-19,a[0]);arm(19,a[1]);
+ if(o.mic){ctx.save();ctx.translate(-12,-104);ctx.rotate(-.5);ctx.fillStyle='#222';rr(-3,0,6,20,3);ctx.fillStyle='#9aa3b5';circ(0,-2,6);ctx.restore();}
+ ctx.fillStyle=skin;circ(0,-116,19);
+ if(o.beard){ctx.fillStyle=o.beard;ctx.beginPath();ctx.arc(0,-114,19.5,.05,Math.PI-.05);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(0,-106,6,3.5,0,0,Math.PI*2);ctx.fill();}
+ if(o.hair){ctx.fillStyle=o.hair;ctx.beginPath();ctx.arc(0,-118,20,Math.PI*1.02,Math.PI*1.98);ctx.fill();ctx.beginPath();ctx.ellipse(-8,-130,12,6,-.4,0,Math.PI*2);ctx.fill();}
+ const m=o.mood||'happy';ctx.fillStyle='#1b1b28';ctx.strokeStyle='#1b1b28';ctx.lineWidth=2.4;ctx.lineCap='round';
+ if(m==='sleep'||m==='laugh'){ctx.beginPath();if(m==='sleep'){ctx.moveTo(-10,-119);ctx.lineTo(-4,-119);ctx.moveTo(4,-119);ctx.lineTo(10,-119);}else{ctx.moveTo(-10,-117);ctx.lineTo(-7,-121);ctx.lineTo(-4,-117);ctx.moveTo(4,-117);ctx.lineTo(7,-121);ctx.lineTo(10,-117);}ctx.stroke();}
+ else{circ(-7,-119,2.6);circ(7,-119,2.6);}
+ if(o.glasses){ctx.strokeStyle='#14141f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-7,-119,6,0,7);ctx.moveTo(13,-119);ctx.arc(7,-119,6,0,7);ctx.moveTo(-1,-119);ctx.lineTo(1,-119);ctx.stroke();}
+ ctx.fillStyle=o.nose||(m==='cold'?'#ff6b6b':'#e2a07a');circ(0,-112,3.2);
+ ctx.strokeStyle='#4a1d1d';ctx.lineWidth=2.4;ctx.fillStyle='#4a1d1d';
+ if(m==='happy'){ctx.beginPath();ctx.arc(0,-109,6.5,.25,Math.PI-.25);ctx.stroke();}
+ else if(m==='laugh'||m==='sing'){ctx.beginPath();ctx.ellipse(0,-105,m==='sing'?4.5:7,m==='sing'?6:5,0,0,Math.PI*2);ctx.fill();}
+ else if(m==='sad'){ctx.beginPath();ctx.arc(0,-101,6,Math.PI+.4,-.4);ctx.stroke();}
+ else if(m==='cold'){ctx.beginPath();ctx.moveTo(-7,-105);for(let i=1;i<=4;i++)ctx.lineTo(-7+i*3.5,-105+(i%2?-2.5:0));ctx.stroke();}
+ else if(m==='flat'||m==='sleep'){ctx.beginPath();ctx.moveTo(-5,-105);ctx.lineTo(5,-105);ctx.stroke();}
+ else if(m==='wow'){circ(0,-105,4);}
+ if(m==='laugh'||o.blush){ctx.fillStyle='rgba(255,90,110,.45)';circ(-12,-110,4);circ(12,-110,4);}
+ if(o.hat){ctx.fillStyle=o.hat;ctx.beginPath();ctx.arc(0,-124,20,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';circ(0,-146,7);ctx.fillStyle=o.rim||'#f3f3f3';rr(-21,-129,42,9,4);ctx.fillStyle=o.hat;for(let i=-16;i<=14;i+=8)ctx.fillRect(i,-127,4,5);}
+ if(o.facepalm){ctx.fillStyle=o.mitt||'#2a2a35';circ(0,-118,9);}
+ ctx.restore();
+ if(o.label){txt(o.label,x,y-(o.rot?60:160)*(o.s||1),{size:15,col:'#fff',stroke:'rgba(0,0,0,.6)',sw:4});}
+}
+function heart(x,y,s,col='#ff4d6d'){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y+s*.35);ctx.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.35);ctx.bezierCurveTo(x-s*.5,y+s*.65,x,y+s*.8,x,y+s);ctx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.65,x+s*.5,y+s*.35);ctx.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.35);ctx.fill();}
+
+/* ---------- scene manager ---------- */
+let scene=null,T=0,last=performance.now();
+function go(s){clearUI();down.clear();scene=s;s.enter&&s.enter();}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const d=cv.width/W;ctx.setTransform(d,0,0,cv.height/H,0,0);if(scene){if(scene.update)scene.update(dt);scene.draw(dt);}requestAnimationFrame(frame);}
+
+/* ---------- chapters ---------- */
+const CH=[
+ {id:'sohva',time:'08.30',name:'Sohvalta rinteeseen',place:'Mökki, kaamosaamu',make:()=>Sohva(),
+  story:'Kello on 08.30 ja ulkona on yhä pimeää – kaamos. Hissit aukeavat kymmeneltä, mutta Mika on uponnut mökin sohvaan peiton ja sipsipussin kanssa.',
+  howto:'Hoputa Mikaa <b>välilyönnillä</b> tai napauttamalla. Kiusaukset imevät motivaatiota: poista ne <b>A, S, D</b> -näppäimillä tai napauttamalla. Täytä mittari ennen kuin aika loppuu.'},
+ {id:'hiihto',time:'11.00',name:'Hiihto −32 °C:ssa',place:'Kaunispään rinne',make:()=>Hiihto(),
+  story:'Kaunispään huipulla mittari näyttää −32 °C. Viikset jäätyvät jo hississä. Tavoite: alas asti ennen kuin nenänpää jäätyy.',
+  howto:'Ohjaa <b>nuolilla</b> tai <b>A / D</b>, tai pidä sormea ruudun vasemmalla tai oikealla puolella. Väistä kuusia, kiviä ja poroja. <b>Kuuma mehu</b> lämmittää.'},
+ {id:'tinder',time:'16.00',name:'Tinder Mikan puhelimeen',place:'Mökin sauna',make:()=>Tinder(),
+  story:'Mika lähti saunaan ja jätti puhelimensa pöydälle. Risto saa ajatuksen: jos Mika ei itse ehdi, kaveri auttaa.',
+  howto:'1) Toista Mikan avauskuvio napauttamalla pisteitä (tai 1–9). 2) <b>Pidä pohjassa</b> välilyöntiä tai sormea puhelimella. Kun saunan ovi narahtaa, <b>piilota puhelin (H)</b>. 3) Tee Mikalle profiili ennen kuin hän tulee saunasta.'},
+ {id:'karaoke',time:'20.00',name:'Karaoke-ilta',place:'Hotellin karaokebaari',make:()=>Karaoke(),
+  story:'Risto valitsi biisin. Mika pitää toista mikkiä kuin poroa sarvista. Yleisö odottaa.',
+  howto:'Paina <b>D, F, J, K</b> (tai nuolia, tai napauta kaistaa), kun nuotti osuu ympyrään. Jos yleisön innostus loppuu, lavalta lähdetään.'},
+ {id:'jorma',time:'23.30',name:'Naurata Mikan seuralaisia',place:'Kaunis Jorma -baari',make:()=>Jorma(),
+  story:'Kaunis Jormassa Mika on saanut seuraa: Hanna ja Kaisa istuvat samaan pöytään. Mika jännittää niin, että glögi tärisee. Risto ryhtyy siipimieheksi.',
+  howto:'Valitse repliikki (<b>1–3</b>), sitten ajoita se: paina <b>välilyöntiä</b> tai napauta, kun osoitin on vihreällä. Molemmat pitää saada nauramaan.'},
+];
+const unlocked=i=>i===0||(save.stars[CH[i-1].id]||0)>0;
+const totalStars=()=>CH.reduce((s,c)=>s+(save.stars[c.id]||0),0);
+
+/* ---------- title ---------- */
+function Title(){return{
+ enter(){const d=el(`<h1>Mika &amp; Risto<br><span class="acc">Saariselällä</span></h1><p class="dim" style="font-size:18px;max-width:420px">Yksi päivä Lapissa: sohva, pakkanen, sauna, karaoke ja Kaunis Jorma.</p><div class="row" style="margin-top:18px"><button class="btn" data-a="go">Aloita seikkailu</button></div>`,'','position:absolute;left:48px;top:120px;');
+  on(d,'[data-a=go]',()=>go(MapScene()));uiPrimary=()=>{ac();go(MapScene())};},
+ draw(dt){sky(T);hills(430,170,'#24386e',1);hills(470,90,'#33508f',3);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,470,W,70);
+  for(let i=0;i<9;i++)pine(30+i*120+(i%2)*30,500+(i%3)*12,1.1);
+  guy(640,478,{...MIKA,mood:'happy',arms:[2.45,-.2],label:'Mika'});guy(760,478,{...RISTO,mood:'laugh',arms:[.2,-2.45],label:'Risto'});
+  snowfall(dt,T);}
+}}
+
+/* ---------- map ---------- */
+function MapScene(){return{
+ enter(){
+  const all=CH.every(c=>save.stars[c.id]);
+  const rows=CH.map((c,i)=>`<button class="ch" data-i="${i}" ${unlocked(i)?'':'disabled'}><span class="t">${c.time}</span><span><span class="n">${esc(c.name)}</span><br><span class="pl">${esc(c.place)}</span></span>${unlocked(i)?starsHTML(save.stars[c.id]||0):'<span class="pl">lukittu</span>'}</button>`).join('');
+  const d=el(`<h2>Päivä Saariselällä</h2><p class="dim">Tähtiä ${totalStars()} / 15${all?' · <span class="acc">Seikkailu läpäisty!</span>':''}</p><div class="chs" style="margin-top:10px">${rows}</div>`,'panel','right:24px;top:24px;width:470px;padding:18px 20px');
+  on(d,'.ch',b=>{const i=+b.dataset.i;if(unlocked(i))go(Intro(CH[i]))});
+  const t=el(`<button class="btn small ghost">Alkuun</button>`,'','position:absolute;left:16px;top:14px');on(t,'button',()=>go(Title()));
+  const next=CH.findIndex((c,i)=>unlocked(i)&&!save.stars[c.id]);
+  uiPrimary=()=>{ac();go(Intro(CH[next>=0?next:0]))};
+  },
+ draw(dt){sky(T,'#050d26','#173064');hills(380,200,'#1f3366',2);hills(450,120,'#2c4685',5);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,480,W,60);
+  for(let i=0;i<5;i++)pine(40+i*95,505,1);
+  txt('KAUNISPÄÄ',150,200,{size:16,col:'#9fb3e8'});
+  guy(150,486,{...MIKA,s:.9,mood:'happy'});guy(250,486,{...RISTO,s:.9,mood:'happy',flip:true});
+  snowfall(dt,T,.7);}
+}}
+
+/* ---------- intro / result ---------- */
+function Intro(ch){const sc=ch.make();sc.ch=ch;sc.paused=true;const base=sc.enter;
+ sc.enter=function(){const d=el(`<p class="acc" style="margin:0;font:700 16px 'Baloo 2'">${ch.time} · ${esc(ch.place)}</p><h2>${esc(ch.name)}</h2><p style="font-size:17px">${esc(ch.story)}</p><div class="howto">${ch.howto}</div><div class="row"><button class="btn" data-a="go">Aloita</button><button class="btn ghost" data-a="map">Kartalle</button></div>`,'panel center','width:600px');
+  const start=()=>{ac();clearUI();sc.paused=false;topBar();base&&base.call(sc);};
+  on(d,'[data-a=go]',start);on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=start;};
+ const upd=sc.update;sc.update=function(dt){if(!this.paused&&!this.done)upd.call(this,dt);else if(this.idle)this.idle(dt);};
+ return sc;}
+function finish(sc,win,stars,title,text){
+ if(sc.done)return;sc.done=true;down.clear();
+ const id=sc.ch.id,i=CH.indexOf(sc.ch);let newBest=false;
+ if(win){if(stars>(save.stars[id]||0)){save.stars[id]=stars;newBest=true;}persist();sfx.win();}else sfx.lose();
+ const nextCh=CH[i+1];
+ setTimeout(()=>{if(scene!==sc)return;clearUI();
+  const d=el(`<h2 style="color:${win?'#6dfcc0':'#ff7a7a'}">${esc(title)}</h2>${win?`<div style="margin:8px 0">${starsHTML(stars).replace('class="st"','class="st" style="font-size:40px"')}${newBest?' <span class="acc">Uusi ennätys!</span>':''}</div>`:''}<p style="font-size:17px">${text}</p><div class="row" style="margin-top:16px">${win&&nextCh?`<button class="btn" data-a="next">Seuraava: ${esc(nextCh.name)}</button>`:''}${win&&!nextCh?`<button class="btn" data-a="end">Päivän päätös</button>`:''}<button class="btn ${win?'ghost':''}" data-a="again">Uudelleen</button><button class="btn ghost" data-a="map">Kartalle</button></div>`,'panel center','width:620px');
+  on(d,'[data-a=next]',()=>go(Intro(nextCh)));on(d,'[data-a=again]',()=>go(Intro(sc.ch)));on(d,'[data-a=map]',()=>go(MapScene()));on(d,'[data-a=end]',()=>go(Ending()));
+  uiPrimary=()=>{ac();if(win&&nextCh)go(Intro(nextCh));else if(win)go(Ending());else go(Intro(sc.ch));};
+ },win?1200:900);
+}
+
+/* ======================================================
+   1. SOHVA
+   ====================================================== */
+function Sohva(){
+ const TEMPT=[['Seuraava jakso alkaa 5 s','Ei kai sitä voi kesken jättää?'],['Sipsipussissa on vielä puolet','Ei niitä voi tähän jättää.'],['Ulkona on −32 °C','Kolkyt kaks astetta, Risto. Kolkyt kaks.'],['Sohva on just sopivan lämmin','Tää sohva rakastaa mua.'],['Yhdet päiväunet?','Kymmenen minuuttia vaan...'],['Tulospalvelu päivittyi','Hetki, pitää kattoo tulokset.'],['Kahvi on vielä keittämättä','Ilman kahvia en liiku.'],['Monot on märät eilisestä','Märillä monoilla ei hiihdetä.'],['Peitto on niin pehmeä','Peitto sanoo et jää.']];
+ const SLOTS=[{x:24,y:96,k:'KeyA',l:'A'},{x:340,y:78,k:'KeyS',l:'S'},{x:656,y:96,k:'KeyD',l:'D'}];
+ const PUSH=['Ylös siitä!','Rinne odottaa!','Lunta on puoli metriä!','Hissit aukes jo!','Mä kannan sun sukset!','Huipulla on revontulet!','Glögi odottaa huipulla!'];
+ return{t:0,mot:12,time:40,cards:[null,null,null],next:1.2,mSay:'Viel yks jakso...',mT:3,rSay:'',rT:0,pushT:0,fx:[],
+ update(dt){this.t+=dt;this.time-=dt;const n=this.cards.filter(Boolean).length;
+  this.mot=Math.max(0,this.mot-(4.5+n*4.5)*dt);
+  this.next-=dt;if(this.next<=0){const free=this.cards.map((c,i)=>c?-1:i).filter(i=>i>=0);if(free.length){const i=pick(free);const used=this.cards.filter(Boolean).map(c=>c.d);const d=pick(TEMPT.filter(x=>!used.includes(x)));this.cards[i]={d,life:0};sfx.buzz();}this.next=R(1.1,2.4)-Math.min(.5,this.t*.012);}
+  this.cards.forEach((c,i)=>{if(!c)return;c.life+=dt;if(c.life>5.5){this.cards[i]=null;this.mot=Math.max(0,this.mot-10);this.mSay=c.d[1];this.mT=2.5;sfx.bad();}});
+  this.mT-=dt;this.rT-=dt;this.pushT-=dt;
+  this.fx=this.fx.filter(f=>(f.t+=dt)<.8);
+  if(this.mot>=100){const s=this.t<20?3:this.t<29?2:1;this.mSay='No okei! Missä mun pipo on?';this.mT=9;finish(this,true,s,'Mika on jaloillaan!',`Mika nousi sohvalta ${this.t.toFixed(1)} sekunnissa. Peitto jäi kaipaamaan.`);}
+  else if(this.time<=0){this.mSay='Zzz...';this.mT=9;finish(this,false,0,'Mika nukahti',`Sohva voitti tällä kertaa. Mikan motivaatio jäi ${Math.round(this.mot)} prosenttiin.`);}
+ },
+ push(){this.mot=Math.min(100,this.mot+4.4);this.pushT=.15;sfx.click();if(this.rT<=0&&Math.random()<.35){this.rSay=pick(PUSH);this.rT=1.6;}
+  if(this.mT<=0&&Math.random()<.18){this.mSay=this.mot<40?pick(['Viis minuuttia vielä...','Mmmh...','Älä huuda, on aamu.']):this.mot<75?pick(['Okei okei, mä istun jo.','Onks siel oikeesti kylmä?']):pick(['Missä mun lapaset on?','No tullaan tullaan!']);this.mT=1.8;}},
+ kill(i){const c=this.cards[i];if(!c)return;this.cards[i]=null;sfx.pop();const s=SLOTS[i];this.fx.push({x:s.x+140,y:s.y+32,t:0});this.mot=Math.min(100,this.mot+2);},
+ key(c){if(c==='Space'||c==='Enter')this.push();SLOTS.forEach((s,i)=>{if(s.k===c)this.kill(i)});},
+ tap(x,y){for(let i=0;i<3;i++){const s=SLOTS[i];if(this.cards[i]&&x>s.x&&x<s.x+280&&y>s.y&&y<s.y+70){this.kill(i);return}}this.push();},
+ draw(dt){const t=T;
+  // cabin wall
+  ctx.fillStyle='#5a3721';ctx.fillRect(0,0,W,H);for(let y=0;y<470;y+=34){ctx.fillStyle=y%68?'#6b4229':'#623c25';rr(-10,y+2,W+20,31,15);}
+  // window
+  ctx.save();ctx.beginPath();ctx.roundRect(390,190,190,140,8);ctx.clip();sky(t*.5,'#061033','#1c3570',1);ctx.restore();ctx.fillStyle='#e8f1ff';ctx.fillRect(390,300,190,30);
+  ctx.strokeStyle='#3d2414';ctx.lineWidth=10;ctx.strokeRect(390,190,190,140);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(485,190);ctx.lineTo(485,330);ctx.moveTo(390,260);ctx.lineTo(580,260);ctx.stroke();
+  // floor & rug
+  ctx.fillStyle='#3d2616';ctx.fillRect(0,470,W,70);ctx.fillStyle='#a3312f';ctx.beginPath();ctx.ellipse(380,500,260,26,0,0,7);ctx.fill();ctx.fillStyle='#d9a441';ctx.beginPath();ctx.ellipse(380,500,200,16,0,0,7);ctx.fill();
+  // tv
+  ctx.fillStyle='#222';rr(780,330,150,95,8);ctx.fillStyle=`hsl(${(t*40)%360},60%,${45+Math.sin(t*7)*8}%)`;rr(788,338,134,79,4);ctx.fillStyle='#2b2b2b';ctx.fillRect(845,425,20,20);ctx.fillRect(810,445,90,25);
+  txt('SEURAAVA JAKSO',855,377,{size:14,col:'#fff',stroke:'#000',sw:3});
+  // couch back
+  ctx.fillStyle='#355a8a';rr(110,300,430,110,26);ctx.fillStyle='#2b4a74';rr(90,330,60,120,20);rr(500,330,60,120,20);
+  const m=this.mot;const st=m<40?0:m<78?1:2;
+  if(st===0)guy(345,372,{...MIKA,rot:-Math.PI/2,mood:this.mT>0?'flat':'sleep'});
+  if(st===1)guy(300,410,{...MIKA,mood:'flat',arms:[.5,-.5]});
+  // blanket + cushion front
+  if(st<2){ctx.fillStyle='#c9473d';ctx.beginPath();ctx.moveTo(st?250:250,st?380:360);ctx.quadraticCurveTo(st?300:340,st?360:340,st?360:440,st?378:362);ctx.lineTo(st?380:460,410);ctx.lineTo(st?240:240,410);ctx.fill();}
+  ctx.fillStyle='#3f6aa0';rr(140,392,370,58,16);ctx.fillStyle='#2b2b33';ctx.fillRect(150,450,14,20);ctx.fillRect(486,450,14,20);
+  // chips
+  ctx.fillStyle='#ffcc33';ctx.save();ctx.translate(470,372);ctx.rotate(.3);rr(-16,-22,32,40,5);ctx.fillStyle='#e53935';ctx.fillRect(-16,-6,32,10);ctx.restore();
+  if(st===2)guy(600,478,{...MIKA,mood:'happy',arms:[.3,-2.2]});
+  const bounce=this.pushT>0?-6:0;
+  guy(700,478+bounce,{...RISTO,flip:true,mood:'happy',arms:this.pushT>0?[2.3,-2.3]:[.2,-1.7]});
+  if(this.mT<=0)txt('MIKA',st===0?265:st===1?300:600,st===0?330:st===1?260:300,{size:15,stroke:'rgba(0,0,0,.6)',sw:4});
+  if(this.mT>0){const p=st===0?[260,345]:st===1?[300,270]:[600,318];bubble(p[0],p[1],this.mSay);}
+  if(this.rT>0)bubble(700,330,this.rSay,{bg:'#ffe3a1'});
+  // cards
+  this.cards.forEach((c,i)=>{if(!c)return;const s=SLOTS[i];const sc=Math.min(1,c.life*6);const warn=c.life>3.8&&Math.sin(c.life*20)>0;
+   ctx.save();ctx.translate(s.x+140,s.y+35);ctx.scale(sc,sc);ctx.rotate((i-1)*.03);
+   ctx.fillStyle=warn?'#ff5d5d':'#fff6d6';rr(-140,-35,280,70,14);ctx.fillStyle='#ff8a3d';rr(-132,-24,40,48,10);txt(s.l,-112,1,{size:26,col:'#1d0e02'});
+   F(17,700);ctx.fillStyle='#1d1430';ctx.textAlign='left';ctx.textBaseline='middle';const ls=wrap(c.d[0],170);ls.forEach((l,j)=>ctx.fillText(l,-82,(j-(ls.length-1)/2)*19));
+   ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-82,26,170,4);ctx.fillStyle='#e0393e';ctx.fillRect(-82,26,170*(1-c.life/5.5),4);ctx.restore();});
+  for(const f of this.fx){ctx.globalAlpha=1-f.t/.8;txt('POIS!',f.x,f.y-f.t*40,{size:26,col:'#6dfcc0',stroke:'#0b2b22',sw:5});ctx.globalAlpha=1;}
+  // hud
+  bar(24,24,560,30,this.mot/100,this.mot<40?'#ff6b6b':this.mot<78?'#ffb03b':'#6dfcc0',`Mikan motivaatio ${Math.round(this.mot)} %`);
+  txt(`${Math.max(0,Math.ceil(this.time))} s`,640,40,{size:28,col:this.time<10?'#ff7a7a':'#fff',stroke:'rgba(0,0,0,.6)',sw:5});
+ }}}
+
+/* ======================================================
+   2. HIIHTO
+   ====================================================== */
+function Hiihto(){
+ const PY=250;
+ const MIKAL=['Mun viikset jäätyi!','Nenä ei tunnu enää!','Miks me ei jääty sohvalle?','Kolkyt kaks astetta!','Tää on ihanaa. Ja kauheeta.','Poro tuijottaa mua.'];
+ return{t:0,x:480,vx:0,warm:100,dist:0,goal:1800,speed:250,objs:[],sO:.4,sP:2.2,crashes:0,stun:0,mx:420,trail:[],say:'Huipulta alas!',sayT:2,pl:false,pr:false,gust:6,gustT:0,gustDir:0,pops:[],scroll:0,
+ spawn(){const r=Math.random();let o;
+  if(r<.45)o={k:'tree',r:24};else if(r<.7)o={k:'rock',r:17};else if(r<.85)o={k:'poro',r:24,vx:pick([-1,1])*R(50,110)};else o={k:'mound',r:20};
+  o.x=R(60,900);o.y=H+40;this.objs.push(o);},
+ update(dt){this.t+=dt;
+  const L=down.has('ArrowLeft')||down.has('KeyA')||this.pl,Rt=down.has('ArrowRight')||down.has('KeyD')||this.pr;
+  if(L)this.vx-=1900*dt;if(Rt)this.vx+=1900*dt;
+  this.gust-=dt;if(this.gust<=0){this.gustT=1.2;this.gustDir=pick([-1,1]);this.gust=R(6,9);this.say='Tuulenpuuska!';this.sayT=1.2;noise(1,.05,800);}
+  if(this.gustT>0){this.gustT-=dt;this.vx+=this.gustDir*700*dt;this.warm-=3*dt;}
+  this.vx*=Math.pow(.03,dt);this.x=clamp(this.x+this.vx*dt,50,910);
+  this.stun-=dt;const target=this.stun>0?80:Math.min(430,250+this.t*4);this.speed+=(target-this.speed)*Math.min(1,dt*3);
+  const dy=this.speed*dt;this.scroll+=dy;this.dist+=dy/7;
+  this.warm-=(2.4+this.speed/260)*dt;
+  this.sO-=dt;if(this.sO<=0){this.spawn();this.sO=R(.28,.6)*Math.max(.55,1-this.t*.008);}
+  this.sP-=dt;if(this.sP<=0){this.objs.push({k:'mehu',r:18,x:R(80,880),y:H+40});this.sP=R(2.4,3.8);}
+  for(const o of this.objs){o.y-=dy;if(o.vx){o.x+=o.vx*dt;if(o.x<40||o.x>920)o.vx*=-1;}
+   if(!o.hit&&Math.hypot(o.x-this.x,o.y-(PY-14))<o.r+15){o.hit=true;
+    if(o.k==='mehu'){this.warm=Math.min(100,this.warm+24);sfx.ok();this.pops.push({x:o.x,y:o.y,t:0,s:'+lämpö'});}
+    else{this.crashes++;this.warm-=11;this.stun=.9;this.vx=(this.x<o.x?-1:1)*300;sfx.bad();this.pops.push({x:this.x,y:PY-60,t:0,s:o.k==='poro'?'Poro!':'Kops!'});this.say=pick(['Auts!','Sattuuko?','Kuusi tuli vastaan!','Ootko kunnossa?']);this.sayT=1.5;}}}
+  this.objs=this.objs.filter(o=>o.y>-60&&!(o.hit&&o.k==='mehu'));
+  this.trail.push({x:this.x,y:PY});for(const p of this.trail)p.y-=dy;this.trail=this.trail.filter(p=>p.y>-10);
+  this.mx=clamp(this.mx+(this.x-50-this.mx)*Math.min(1,dt*1.6),40,920);
+  this.sayT-=dt;if(this.sayT<=0&&Math.random()<dt*.18){this.say=pick(MIKAL);this.sayT=2;}
+  this.pops=this.pops.filter(p=>(p.t+=dt)<.9);
+  if(this.dist>=this.goal){const s=this.warm>=55&&this.crashes<=2?3:this.warm>=30?2:1;finish(this,true,s,'Alhaalla ja hengissä!',`Lämpöä jäljellä ${Math.round(this.warm)} %, törmäyksiä ${this.crashes}. Mika ilmoittaa, ettei tunne varpaitaan mutta on onnellinen.`);}
+  else if(this.warm<=0){this.warm=0;finish(this,false,0,'Nenänpää jäätyi',`Pakkanen voitti ${Math.round(this.dist)} metrin kohdalla. Rinnepalvelu toi kuumaa mehua ja vilttiä.`);}
+ },
+ tap(x){this.pl=x<W/2;this.pr=x>=W/2;},move(x){this.pl=x<W/2;this.pr=x>=W/2;},release(){this.pl=this.pr=false;},
+ draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfeaf8');g.addColorStop(1,'#f6faff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#c7d8ee';for(let i=0;i<40;i++){const y=((i*97-this.scroll*.999)%(H+40)+H+40)%(H+40)-20;const x=(i*233)%W;ctx.fillRect(x,y,18,2);}
+  // side forest
+  for(let i=0;i<8;i++){const y=((i*90-this.scroll)%(H+120)+H+120)%(H+120)-40;pine(18,y,.8,'#1d4a3f');pine(942,(y+45)%(H+80),.8,'#1d4a3f');}
+  // trail
+  ctx.strokeStyle='rgba(120,150,190,.45)';ctx.lineWidth=3;for(const off of[-8,8]){ctx.beginPath();this.trail.forEach((p,i)=>i?ctx.lineTo(p.x+off,p.y):ctx.moveTo(p.x+off,p.y));ctx.stroke();}
+  for(const o of this.objs){if(o.k==='tree')pine(o.x,o.y+10,1.2,'#1f4f43');
+   else if(o.k==='rock'){ctx.fillStyle='#6d7487';ctx.beginPath();ctx.ellipse(o.x,o.y,20,14,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(o.x-2,o.y-7,15,6,0,0,7);ctx.fill();}
+   else if(o.k==='mound'){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(o.x,o.y,26,13,0,0,7);ctx.fill();ctx.fillStyle='#d2e0f2';ctx.beginPath();ctx.ellipse(o.x+4,o.y+4,20,7,0,0,7);ctx.fill();}
+   else if(o.k==='poro'){const f=o.vx<0?-1:1;ctx.save();ctx.translate(o.x,o.y);ctx.scale(f,1);ctx.fillStyle='#6b4a32';ctx.beginPath();ctx.ellipse(0,0,24,13,0,0,7);ctx.fill();ctx.fillRect(-16,6,5,16);ctx.fillRect(12,6,5,16);ctx.fillStyle='#e9ddd0';ctx.beginPath();ctx.ellipse(-4,4,14,6,0,0,7);ctx.fill();ctx.fillStyle='#6b4a32';ctx.beginPath();ctx.ellipse(24,-10,9,7,0,0,7);ctx.fill();ctx.strokeStyle='#4a3020';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(22,-16);ctx.lineTo(18,-32);ctx.lineTo(12,-36);ctx.moveTo(19,-28);ctx.lineTo(26,-36);ctx.moveTo(26,-16);ctx.lineTo(32,-30);ctx.lineTo(38,-32);ctx.stroke();ctx.fillStyle='#111';circ(28,-11,1.8);ctx.restore();}
+   else if(o.k==='mehu'){ctx.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<3;i++)circ(o.x-6+i*6,o.y-26-Math.sin(T*4+i)*4,4);ctx.fillStyle='#c62828';rr(o.x-12,o.y-16,24,28,5);ctx.fillStyle='#fff';ctx.fillRect(o.x-12,o.y-6,24,6);ctx.strokeStyle='#c62828';ctx.lineWidth=4;ctx.beginPath();ctx.arc(o.x+13,o.y-2,6,-1.4,1.4);ctx.stroke();}}
+  const skier=(x,y,o,s,tilt)=>{ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.fillStyle='#1d3557';rr(-16*s,-6*s,7*s,54*s,3);rr(9*s,-6*s,7*s,54*s,3);ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-30*s,-60*s);ctx.lineTo(-34*s,10*s);ctx.moveTo(30*s,-60*s);ctx.lineTo(34*s,10*s);ctx.stroke();ctx.restore();guy(x,y,{...o,s,mood:this.warm<35?'cold':o.mood,arms:[.45,-.45]});};
+  skier(this.mx,PY-90,{...MIKA,mood:'happy'},.42,-this.vx/2500);
+  const tilt=this.stun>0?Math.sin(T*30)*.3:-this.vx/1800;
+  skier(this.x,PY,{...RISTO,mood:'happy'},.5,tilt);
+  txt('Mika',this.mx,PY-162,{size:13,col:'#1b2a50'});
+  if(this.sayT>0)bubble(this.mx,PY-168,this.say,{size:15,maxW:180});
+  for(const p of this.pops){ctx.globalAlpha=1-p.t/.9;txt(p.s,p.x,p.y-p.t*50,{size:24,col:p.s[0]==='+'?'#e0393e':'#1b2a50',stroke:'#fff',sw:5});ctx.globalAlpha=1;}
+  // frost
+  const fz=clamp(1-this.warm/100,0,1);if(fz>.05){const rg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85);rg.addColorStop(0,'rgba(190,225,255,0)');rg.addColorStop(1,`rgba(190,225,255,${fz*.9})`);ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
+  if(this.gustT>0){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;for(let i=0;i<10;i++){const y=(i*53+T*200)%H;const x=((T*900*this.gustDir+i*170)%W+W)%W;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60*this.gustDir,y);ctx.stroke();}}
+  bar(24,H-46,300,26,this.warm/100,this.warm<30?'#ff6b6b':'#ff9a3d',`Lämpö ${Math.round(this.warm)} %`);
+  bar(W-344,H-46,320,26,this.dist/this.goal,'#3d7bff',`${Math.round(this.dist)} / ${this.goal} m`);
+  txt('−32 °C',W/2,H-33,{size:30,col:'#1b3a8a',stroke:'#fff',sw:6});
+ }}}
+
+/* ======================================================
+   3. TINDER
+   ====================================================== */
+function Tinder(){
+ const DOT=i=>[410+70*(i%3),250+70*Math.floor(i/3)];
+ function makePattern(){for(;;){const p=[Math.floor(Math.random()*9)];while(p.length<5){const c=p[p.length-1];const nb=[];for(let j=0;j<9;j++){if(p.includes(j))continue;if(Math.abs(j%3-c%3)<=1&&Math.abs(Math.floor(j/3)-Math.floor(c/3))<=1)nb.push(j);}if(!nb.length)break;p.push(pick(nb));}if(p.length===5)return p;}}
+ const STEPS=[
+  {h:'Profiilikuva',o:[['Mika sohvalla sipsipussin kanssa',8],['Mika Kaunispään huipulla revontulten alla',35],['Mika ja poro selfiessä (poro näyttää paremmalta)',25]]},
+  {h:'Esittelyteksti',o:[['Etsin jotain yhtä lämmintä kuin sohva −32 asteen pakkasessa.',30],['Hiihdän, laulan karaokea ja nousen sohvalta (joskus).',35],['Moi.',4]]},
+  {h:'Kiinnostuksen kohteet',o:[['Sauna · Revontulet · Glögi',30],['Tulospalvelu · Sipsit · Päiväunet',8],['Karaoke · Hiihto · Kaunis Jorma',30]]},
+ ];
+ return{t:0,ph:'peek',pt:0,pat:makePattern(),entry:[],susp:0,sauna:90,prog:0,holding:false,ev:null,nextEv:2.5,hideT:0,say:'',sayT:0,mSay:'',mT:0,step:0,picks:[],score:0,shake:0,
+ enter(){this.hideBtn=null;},
+ setPhase(p){this.ph=p;this.pt=0;if(this.panel){this.panel.remove();this.panel=null;}
+  if(p==='unlock'){this.panel=el(`<button class="btn small ghost">Katso kuvio uudelleen (+epäily)</button>`,'','position:absolute;left:660px;top:460px');on(this.panel,'button',()=>{this.susp+=12;this.entry=[];this.setPhase('peek');});}
+  if(p==='install'){this.panel=el(`<button class="btn" style="width:230px;min-height:70px;font-size:24px;background:#6dfcc0;box-shadow:0 4px 0 #2a9c70">PIILOTA (H)</button>`,'','position:absolute;left:680px;top:420px');on(this.panel,'button',()=>this.hide());}
+  if(p==='profile')this.showStep();
+ },
+ showStep(){if(this.panel)this.panel.remove();const s=STEPS[this.step];
+  this.panel=el(`<p class="acc" style="margin:0;font:700 15px 'Baloo 2'">Vaihe ${this.step+1}/3</p><h3>${esc(s.h)}</h3><div class="opts" style="margin-top:10px">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>`,'panel','left:640px;top:84px;width:300px;padding:16px');
+  on(this.panel,'.opt',b=>this.choose(+b.dataset.i));},
+ choose(i){if(this.ph!=='profile')return;const o=STEPS[this.step].o[i];this.picks.push(o[0]);this.score+=o[1];this.say=o[1]>=30?pick(['Täydellinen.','Tää toimii!','Mika kiittää myöhemmin.']):o[1]>=20?'Ihan ok.':'Hmm... no, Mikalta tää on uskottava.';this.sayT=1.6;sfx.ok();
+  this.step++;if(this.step<3)this.showStep();else{this.setPhase('match');sfx.win();}},
+ hide(){if(this.ph!=='install'||this.hideT>0)return;this.hideT=1.7;this.holding=false;sfx.pop();},
+ begin(){},
+ update(dt){this.t+=dt;this.pt+=dt;this.sauna-=dt;this.sayT-=dt;this.mT-=dt;this.shake=Math.max(0,this.shake-dt);
+  if(this.ph==='peek'&&this.pt>this.pat.length*.5+.8)this.setPhase('unlock');
+  if(this.ph==='install'){this.hideT-=dt;
+   const hold=(down.has('Space')||this.holding)&&this.hideT<=0;if(hold)this.prog=Math.min(100,this.prog+17*dt);
+   if(this.ev){this.ev.t-=dt;if(this.ev.t<=0){if(this.ev.k==='door'){if(this.hideT>0){this.mSay=pick(['Risto, tuu saunaan!','Onks täällä joku? Ai sä.','Heitä lisää puita!']);this.mT=1.8;}else{this.susp+=38;this.shake=.4;this.mSay=pick(['Mitä sä mun puhelimella teet?!','Risto?! Mun puhelin!','Kenelle sä viestittelet?']);this.mT=2.2;this.say='Katoin vaan kelloa!';this.sayT=2;sfx.bad();}}this.ev=null;this.nextEv=R(2.2,3.8);}}
+   else{this.nextEv-=dt;if(this.nextEv<=0){const k=Math.random()<.65?'door':'loyly';this.ev={k,t:k==='door'?1.35:1.2};if(k==='door')sfx.creak();else sfx.steam();}}
+   if(this.prog>=100){this.setPhase('profile');sfx.ok();}}
+  if(this.ph==='match'&&this.pt>2.6){const s=this.score>=85&&this.susp<40?3:this.score>=55&&this.susp<80?2:1;save.tinder=Math.max(save.tinder||0,this.score);
+   finish(this,true,s,'Profiili on julki!',`Swaippipotentiaali ${this.score}/100, epäily ${Math.round(this.susp)} %. Mika tulee saunasta: ”Mitä sä virnistelet?” – ”En mitään.”`);}
+  if(!this.done&&(this.susp>=100||this.sauna<=0)){this.susp=Math.min(100,this.susp);if(this.panel)this.panel.remove();finish(this,false,0,'Jäit kiinni!',this.sauna<=0?'Mika tuli saunasta pyyhe päässä ja näki kaiken. ”Anna se puhelin tänne.”':'Mika epäilee liikaa ja ottaa puhelimensa saunaan mukaan. Siellä se ainakin pysyy lämpimänä.');}
+ },
+ tapDot(x,y){for(let i=0;i<9;i++){const [dx,dy]=DOT(i);if(Math.hypot(x-dx,y-dy)<30)return this.addDot(i);}},
+ addDot(i){if(this.ph!=='unlock'||this.entry.includes(i))return;this.entry.push(i);const k=this.entry.length-1;
+  if(this.pat[k]!==i){this.susp+=18;this.shake=.35;this.entry=[];sfx.buzz();this.say='Väärä kuvio. Puhelin värisee...';this.sayT=1.5;return;}
+  sfx.click();if(this.entry.length===this.pat.length){sfx.ok();this.say='Sisällä!';this.sayT=1.2;this.setPhase('install');}},
+ key(c){if(this.ph==='unlock'){const m=c.match(/^(?:Digit|Numpad)([1-9])$/);if(m)this.addDot(+m[1]-1);}
+  if(this.ph==='install'&&c==='KeyH')this.hide();
+  if(this.ph==='profile'){const m=c.match(/^(?:Digit|Numpad)([1-3])$/);if(m)this.choose(+m[1]-1);}},
+ tap(x,y){if(this.ph==='unlock')this.tapDot(x,y);if(this.ph==='install'&&x>350&&x<610&&y>20&&y<520)this.holding=true;},
+ move(x,y){if(this.ph==='unlock')this.tapDot(x,y);},
+ release(){this.holding=false;},
+ draw(){const t=T;
+  // room
+  ctx.fillStyle='#4a2f1d';ctx.fillRect(0,0,W,H);for(let x=0;x<W;x+=40){ctx.fillStyle=x%80?'#55361f':'#4f321d';ctx.fillRect(x,0,38,440);}
+  ctx.fillStyle='#2e1c10';ctx.fillRect(0,440,W,100);
+  // sauna door right
+  const shake=this.ev&&this.ev.k==='door'?Math.sin(t*60)*3:0;
+  ctx.fillStyle='#c99a62';rr(700+shake,70,180,330,8);ctx.fillStyle='#b4844e';for(let y=80;y<390;y+=22)ctx.fillRect(708+shake,y,164,3);
+  ctx.fillStyle='#ffb15c';rr(755+shake,110,70,90,6);ctx.fillStyle=`rgba(255,120,40,${.5+.3*Math.sin(t*3)})`;rr(760+shake,115,60,80,4);
+  ctx.fillStyle='#3b2412';rr(710+shake,240,12,40,4);ctx.fillStyle='#8a5a2b';rr(745+shake,212,90,30,6);txt('SAUNA',790+shake,228,{size:20,col:'#ffe2b8'});
+  for(let i=0;i<4;i++){const ph=(t*.6+i*.25)%1;ctx.fillStyle=`rgba(255,255,255,${(1-ph)*.35})`;circ(880+Math.sin(t+i)*10,380-ph*300,14+ph*20);}
+  if(this.ev&&this.ev.k==='loyly'){ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++)circ(720+i*22,90+Math.sin(t*5+i)*10,20);}
+  // Risto peeking left
+  guy(150,470,{...RISTO,mood:this.ph==='match'?'laugh':this.ev&&this.ev.k==='door'?'wow':'happy',arms:[.2,-1.3]});
+  if(this.sayT>0&&this.say)bubble(150,320,this.say,{bg:'#ffe3a1'});
+  if(this.mT>0)bubble(790,90,this.mSay);
+  if(this.ev){txt(this.ev.k==='door'?'NARAHDUS! Ovi aukeaa!':'Ssshhh... Mika heittää löylyä',790,300,{size:this.ev.k==='door'?26:20,col:this.ev.k==='door'?'#ff6b6b':'#fff',stroke:'#000',sw:5});
+   if(this.ev.k==='door')bar(700,322,180,12,this.ev.t/1.35,'#ff6b6b');}
+  // phone
+  const sx=this.shake>0?Math.sin(t*80)*6:0;const hidden=this.ph==='install'&&this.hideT>0;
+  ctx.save();ctx.translate(sx,hidden?260:0);
+  ctx.fillStyle='#111';rr(350,20,260,500,34);
+  if(hidden){ctx.fillStyle='#2b2b38';rr(362,32,236,476,26);ctx.fillStyle='#111';rr(380,48,50,70,12);circ(395,65,8);circ(395,95,8);}
+  else{ctx.fillStyle='#0d1530';rr(362,32,236,476,26);ctx.fillStyle='#111';rr(445,38,70,16,8);
+   if(this.ph==='peek'||this.ph==='unlock'){
+    txt(this.ph==='peek'?'Mika avaa puhelimen...':'Toista kuvio',480,110,{size:20,col:'#fff'});
+    txt('12.47',480,165,{size:46,col:'#dfe7ff'});
+    const seq=this.ph==='peek'?this.pat.slice(0,Math.min(this.pat.length,Math.floor(this.pt/.5)+1)):this.entry;
+    ctx.strokeStyle=this.ph==='peek'?'rgba(255,176,59,.9)':'#6dfcc0';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();seq.forEach((d,i)=>{const [x,y]=DOT(d);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+    for(let i=0;i<9;i++){const [x,y]=DOT(i);ctx.fillStyle=seq.includes(i)?(this.ph==='peek'?'#ffb03b':'#6dfcc0'):'#56628f';circ(x,y,13);txt(String(i+1),x,y+1,{size:13,col:'#0d1530'});}
+    if(this.ph==='peek'){const k=Math.min(this.pat.length-1,Math.floor(this.pt/.5));const [fx,fy]=DOT(this.pat[k]);ctx.fillStyle='#f1c7a1';circ(fx+10,fy+14,15);rr(fx+2,fy+20,18,60,8);}
+   }
+   if(this.ph==='install'){txt('Sovelluskauppa',480,90,{size:20,col:'#a9b6dd'});
+    ctx.fillStyle='#ff4d6d';rr(430,130,100,100,26);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(480,148);ctx.bezierCurveTo(515,180,510,212,480,214);ctx.bezierCurveTo(450,212,447,185,466,168);ctx.bezierCurveTo(468,182,474,186,478,184);ctx.bezierCurveTo(470,170,474,158,480,148);ctx.fill();
+    txt('Tinder',480,260,{size:26});txt(this.prog<100?'Asennetaan...':'Valmis!',480,292,{size:16,col:'#a9b6dd',w:600});
+    bar(390,320,180,22,this.prog/100,'#ff4d6d',`${Math.floor(this.prog)} %`);
+    txt('Pidä pohjassa:',480,390,{size:17,col:'#fff'});txt('välilyönti tai sormi tässä',480,414,{size:16,col:'#a9b6dd',w:600});
+    if(this.holding||down.has('Space')){ctx.strokeStyle='#ff4d6d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(480,460,22+Math.sin(t*10)*3,0,7);ctx.stroke();}}
+   if(this.ph==='profile'||this.ph==='match'){ctx.fillStyle='#ff4d6d';rr(362,32,236,60,[26,26,0,0]);txt('Mika, 4?',480,64,{size:22});
+    ctx.fillStyle='#1b2650';rr(378,104,204,190,14);
+    const pic=this.picks[0]||'';if(pic){ctx.save();ctx.beginPath();ctx.roundRect(378,104,204,190,14);ctx.clip();
+     if(pic.includes('sohva')){ctx.fillStyle='#5a3721';ctx.fillRect(378,104,204,190);ctx.fillStyle='#355a8a';rr(390,220,180,60,14);guy(470,280,{...MIKA,s:.75,mood:'flat'});ctx.fillStyle='#ffcc33';rr(520,230,24,30,4);}
+     else if(pic.includes('huipulla')){sky(t,'#061033','#1c3570',1);ctx.fillStyle='#e9f2ff';ctx.beginPath();ctx.moveTo(378,294);ctx.lineTo(480,240);ctx.lineTo(582,294);ctx.fill();guy(480,290,{...MIKA,s:.75,mood:'happy',arms:[2.45,-2.45]});}
+     else{ctx.fillStyle='#cfe0f5';ctx.fillRect(378,104,204,190);guy(440,290,{...MIKA,s:.75,mood:'happy'});ctx.fillStyle='#6b4a32';circ(530,200,26);ctx.strokeStyle='#4a3020';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(520,178);ctx.lineTo(505,140);ctx.moveTo(540,178);ctx.lineTo(556,140);ctx.stroke();ctx.fillStyle='#111';circ(522,196,3);circ(538,196,3);}
+     ctx.restore();}else txt('Valitse kuva',480,200,{size:18,col:'#56628f'});
+    F(15,600);ctx.fillStyle='#dfe7ff';ctx.textAlign='left';ctx.textBaseline='top';const bio=this.picks[1]||'Esittelyteksti puuttuu';wrap(bio,200).slice(0,4).forEach((l,i)=>ctx.fillText(l,380,308+i*19));
+    if(this.picks[2]){F(14,700);ctx.fillStyle='#ffb03b';ctx.fillText(this.picks[2],380,400);}
+    if(this.ph==='match'){ctx.fillStyle='rgba(13,21,48,.85)';rr(362,32,236,476,26);const s=1+Math.sin(this.pt*8)*.08;ctx.save();ctx.translate(480,230);ctx.scale(s,s);heart(0,-50,100);ctx.restore();txt('Uusi match!',480,330,{size:34,col:'#ff4d6d'});txt('Joku tykkäsi Mikasta',480,366,{size:17,col:'#dfe7ff',w:600});
+     for(let i=0;i<10;i++){const a=i/10*6.28+this.pt;heart(480+Math.cos(a)*this.pt*90,230+Math.sin(a)*this.pt*90,18,'#ff86a0');}}}
+  }
+  ctx.restore();
+  // hud
+  bar(24,20,300,26,this.susp/100,'#ff6b6b',`Epäily ${Math.round(this.susp)} %`);
+  txt(`Mika saunassa vielä ${Math.max(0,Math.ceil(this.sauna))} s`,24,68,{align:'left',size:19,col:this.sauna<20?'#ff7a7a':'#ffcf8a',stroke:'rgba(0,0,0,.6)',sw:4});
+ }}}
+
+/* ======================================================
+   4. KARAOKE
+   ====================================================== */
+function Karaoke(){
+ const LYR=['Revontulet loimuaa yllä Kaunispään','pakkasta on kolkyt, mut sydän lämpimään','Mika jäi sohvalle, Risto rinteeseen','nyt mikit kouraan ja lavalle eteen!','Oi Saariselkä, sun lumes hohtaa','kaksi miestä täällä onneaan kohtaa','Oi Saariselkä, ei kotiin vielä','Kaunis Jorma odottaa meitä tiellä!'];
+ const MEL=[[4,4,5,4,2,0,2,4],[5,5,6,5,4,2,4,2],[4,4,5,4,2,0,2,4],[5,4,2,1,0,1,2,0],[7,7,8,7,5,4,5,7],[8,8,9,8,7,5,4,5],[7,7,8,7,5,4,5,7],[9,8,7,5,4,2,1,0]];
+ const SC=[261.6,293.7,329.6,349.2,392,440,493.9,523.3,587.3,659.3];
+ const C=130.8,Fm=174.6,G=196,Am=110;const CH_=[[C,C],[Fm,G],[C,C],[G,C],[Fm,C],[Fm,G],[Fm,C],[G,C]];
+ const LANEC=['#ff5d73','#ffb03b','#4be0a0','#59a8ff'],KEYS=['D','F','J','K'];
+ const HX=560,LW=90,HY=470,FALL=1.7,BEAT=.5,LINE=4;
+ const notes=[];MEL.forEach((l,li)=>l.forEach((d,j)=>notes.push({t:li*LINE+j*BEAT,d,lane:d<=2?0:d<=4?1:d<=6?2:3,st:0})));
+ const END=MEL.length*LINE+1;
+ return{notes,st:-3,beat:-6,crowd:55,score:0,hits:0,perf:0,miss:0,judge:'',jT:0,combo:0,flash:[0,0,0,0],
+ update(dt){this.st+=dt;
+  while(this.st>=this.beat*BEAT){const b=this.beat;if(b<0){tone(b===-1?1320:880,.05,'square',.04);}else if(b<64){const li=Math.floor(b/8),bar_=Math.floor((b%8)/4);tone(CH_[li][bar_],.38,'triangle',.11);if(b%2)noise(.05,.03,7000);else noise(.1,.05,200);}this.beat++;}
+  for(const n of notes){if(n.st===0&&this.st-n.t>.17){n.st=-1;this.miss++;this.combo=0;this.crowd-=6;this.judge='Ohi';this.jT=.5;}}
+  this.crowd=clamp(this.crowd,0,100);this.jT-=dt;this.flash=this.flash.map(f=>Math.max(0,f-dt*4));
+  if(this.crowd<=0){finish(this,false,0,'Yleisö buuasi',`Biisi jäi kesken rivillä ${Math.min(8,Math.floor(this.st/LINE)+1)}. Mika väittää, että mikki oli rikki.`);}
+  else if(this.st>END){const acc=this.score/(notes.length*100);const s=acc>=.85?3:acc>=.65?2:acc>=.4?1:0;
+   if(s)finish(this,true,s,'Yleisö villiintyi!',`Osumatarkkuus ${Math.round(acc*100)} %, täydellisiä ${this.perf}. Baarimikko lupasi soittaa tämän biisin joka ilta tästä eteenpäin.`);
+   else finish(this,false,0,'Vähän nuotin vierestä',`Osumatarkkuus ${Math.round(acc*100)} %. Yleisö taputti kohteliaasti, mikä Lapissa tarkoittaa ”harjoitelkaa”.`);}
+ },
+ hit(l){this.flash[l]=1;let best=null,bd=1;for(const n of notes){if(n.st||n.lane!==l)continue;const d=Math.abs(this.st-n.t);if(d<bd){bd=d;best=n;}}
+  if(best&&bd<.16){best.st=1;const p=bd<.07;this.score+=p?100:60;this.hits++;if(p)this.perf++;this.combo++;this.crowd+=p?3:1.5;this.judge=p?'Täydellinen!':'Hyvä!';this.jT=.5;const f=SC[best.d];tone(f,.28,'square',.05);tone(f*2,.2,'triangle',.03);}
+  else{this.crowd-=1.5;this.combo=0;}},
+ key(c){const m={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3}[c];if(m!==undefined)this.hit(m);},
+ tap(x,y){if(x>=HX&&x<HX+LW*4&&y>200)this.hit(Math.floor((x-HX)/LW));},
+ draw(dt){const t=T,st=this.st;
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#160a2e');g.addColorStop(1,'#2a1240');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // stage
+  ctx.fillStyle='#3b1f17';ctx.fillRect(0,420,540,120);ctx.fillStyle='#5a3020';ctx.fillRect(0,420,540,10);
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const a=Math.sin(t*.8+i*2)*60;const cg=ctx.createLinearGradient(0,0,0,430);const col=['255,90,140','90,200,255','255,200,90'][i];cg.addColorStop(0,`rgba(${col},.0)`);cg.addColorStop(1,`rgba(${col},.18)`);ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(120+i*150,0);ctx.lineTo(60+i*150+a,430);ctx.lineTo(200+i*150+a,430);ctx.fill();}ctx.restore();
+  // karaoke screen
+  ctx.fillStyle='#0b0b14';rr(30,24,500,170,14);ctx.fillStyle='#14204a';rr(40,34,480,150,8);
+  const li=clamp(Math.floor(st/LINE),0,LYR.length-1);const lp=st<0?0:clamp((st-li*LINE)/(LINE-.4),0,1);
+  if(st<0){txt(st<-2?'3':st<-1?'2':st<0?'1':'',280,110,{size:70,col:'#ffb03b'});}
+  else{const line=LYR[li];F(24,800);ctx.textAlign='left';ctx.textBaseline='middle';const lines=wrap(line,440);let ci=0;const total=line.length;
+   lines.forEach((ln,k)=>{const y=lines.length>1?92+k*32:105;const w=ctx.measureText(ln).width;let x=280-w/2;for(const ch of ln+' '){const done=ci/total<lp;ctx.fillStyle=done?'#ffb03b':'#e7edff';ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width;ci++;}});
+   if(li+1<LYR.length){F(15,600);ctx.fillStyle='#7f8ab8';ctx.textAlign='center';ctx.fillText(LYR[li+1],280,165);}}
+  // singers
+  const bob=Math.abs(Math.sin(st*Math.PI/BEAT))*6;
+  guy(170,450-bob,{...RISTO,mood:this.jT>0&&this.judge==='Ohi'?'wow':'sing',mic:true,arms:[.2,2.25]});
+  guy(340,450-(bob*.6),{...MIKA,mood:this.crowd>70?'sing':'flat',mic:true,arms:[.2,2.25]});
+  txt('Risto',170,270,{size:15,stroke:'rgba(0,0,0,.6)',sw:4});txt('Mika',340,270,{size:15,stroke:'rgba(0,0,0,.6)',sw:4});
+  // crowd
+  for(let i=0;i<9;i++){const jump=this.crowd>60?Math.abs(Math.sin(st*Math.PI/BEAT+i))*(this.crowd-60)/3:0;ctx.fillStyle='#0a0614';const x=20+i*62;circ(x,520-jump,24);rr(x-30,530-jump,60,40,18);if(this.crowd>75&&i%3===0){ctx.fillRect(x-3,470-jump,6,40);}}
+  // highway
+  ctx.fillStyle='rgba(5,3,15,.6)';ctx.fillRect(HX,0,LW*4,H);
+  for(let l=0;l<4;l++){ctx.fillStyle=`rgba(255,255,255,${.04+this.flash[l]*.15})`;ctx.fillRect(HX+l*LW+2,0,LW-4,H);}
+  for(let l=0;l<4;l++){const x=HX+l*LW+LW/2;ctx.strokeStyle=LANEC[l];ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,HY,30,0,7);ctx.stroke();if(this.flash[l]>0){ctx.fillStyle=LANEC[l];ctx.globalAlpha=this.flash[l]*.6;circ(x,HY,30);ctx.globalAlpha=1;}txt(KEYS[l],x,HY+50,{size:18,col:'#a9b6dd'});}
+  for(const n of notes){if(n.st===1)continue;const dtn=n.t-st;if(dtn>FALL||dtn<-.3)continue;const y=HY-dtn/FALL*(HY+30);const x=HX+n.lane*LW+LW/2;ctx.globalAlpha=n.st===-1?.3:1;ctx.fillStyle=LANEC[n.lane];circ(x,y,24);ctx.fillStyle='rgba(255,255,255,.75)';circ(x-7,y-7,7);ctx.globalAlpha=1;}
+  if(this.jT>0)txt(this.judge,HX+LW*2,330,{size:34,col:this.judge==='Ohi'?'#ff7a7a':'#6dfcc0',stroke:'#000',sw:6});
+  if(this.combo>=5)txt(`${this.combo} putkeen`,HX+LW*2,290,{size:20,col:'#ffb03b',stroke:'#000',sw:4});
+  bar(30,208,500,22,this.crowd/100,this.crowd<30?'#ff6b6b':'#ff5dbd',`Yleisön innostus ${Math.round(this.crowd)} %`);
+ }}}
+
+/* ======================================================
+   5. KAUNIS JORMA
+   ====================================================== */
+function Jorma(){
+ const ROUNDS=[
+  {who:'h',q:'No, mistä te pojat ootte tänne eksyneet?',o:[
+   {t:'Mika tuli hiihtämään. Tähän mennessä hän on hiihtänyt sohvalta baaritiskille.',h:32,k:18},
+   {t:'Ollaan tutkimusmatkalla: selvitetään, montako glögiä ihminen kestää −32 asteessa.',h:16,k:32},
+   {t:'Helsingistä. Siellä on hyvät metroyhteydet.',h:-6,k:-6,c:1}]},
+  {who:'k',q:'Kumpi teistä lauloi sen karaokebiisin?',o:[
+   {t:'Minä lauloin. Mika hoiti taustalaulun ja yleisön poistumisen.',h:26,k:22},
+   {t:'Mika. Hänen äänensä on kuin poro tiellä: harvinainen, ja kaikki pysähtyvät tuijottamaan.',h:18,k:30},
+   {t:'Ei me, se oli varmaan joku toinen.',h:-4,k:-6,c:1}]},
+  {who:'h',q:'Mika, onko sulla mitään lemmikkejä?',o:[
+   {t:'Sillä on kotona kaktus. Ainoa, joka on kestänyt Mikan vitsit.',h:32,k:18},
+   {t:'Sillä oli tamagotchi, mutta se muutti pois kotoa.',h:18,k:32},
+   {t:'Kysy siltä itseltään, mä haen glögiä.',h:-8,k:-4,c:1}]},
+  {who:'k',q:'Mitäs te huomenna teette?',o:[
+   {t:'Mika aikoo nousta sohvalta. Me ollaan varattu siihen koko aamupäivä.',h:30,k:22},
+   {t:'Lasketaan lumihiutaleita. Ollaan päästy kolmeen.',h:20,k:32},
+   {t:'Varmaan nukutaan. Ja sitten nukutaan lisää.',h:-5,k:-5,c:1}]},
+  {who:'h',q:'Kertokaa vielä yksi vitsi, niin me jäädään.',o:[
+   {t:'Miksi lumiukko ei tule baariin? Se pelkää sulavansa, kun tunnelma lämpenee.',h:20,k:34},
+   {t:'Mika, kerro se sun kalavitsi.',h:36,k:24,mika:'Kala ui... ja sitten se ei enää uinut. Siinä se.'},
+   {t:'Tiedättekö, mitä kryptovaluutta sanoi pörssille?',h:-8,k:-8,c:1}]},
+ ];
+ const NAMES={h:'Hanna',k:'Kaisa'};
+ return{r:0,ph:'ask',pt:0,hl:8,kl:8,dh:8,dk:8,opt:null,mult:1,zone:.5,mk:0,parts:[],rSay:'',hSay:'',kSay:'',mSay:'',gain:[0,0],
+ enter(){this.ask();},
+ ask(){this.ph='ask';this.pt=0;this.rSay=this.hSay=this.kSay=this.mSay='';const R_=ROUNDS[this.r];if(R_.who==='h')this.hSay=R_.q;else this.kSay=R_.q;this.opts=shuffle(R_.o);
+  this.panel=el(`<p class="acc" style="margin:0 0 6px;font:700 15px 'Baloo 2'">Kierros ${this.r+1}/5 · Riston vuoro</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${this.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div>`,'panel','left:20px;top:408px;width:920px;padding:10px 12px');
+  on(this.panel,'.opt',b=>this.choose(+b.dataset.i));},
+ choose(i){if(this.ph!=='ask')return;this.opt=this.opts[i];if(this.panel){this.panel.remove();this.panel=null;}this.hSay=this.kSay='';this.rSay=this.opt.t;
+  if(this.opt.c){this.mult=1;this.apply();}else{this.ph='time';this.pt=0;this.zone=R(.3,.7);this.zw=.2-this.r*.02;this.spd=1.1+this.r*.25;}},
+ press(){if(this.ph!=='time')return;const d=Math.abs(this.mk-this.zone);this.mult=d<.035?1.3:d<this.zw/2?1:.45;this.tq=d<.035?'Täydellinen ajoitus!':d<this.zw/2?'Hyvä ajoitus':'Vähän kömpelösti';this.apply();},
+ apply(){const o=this.opt;const m=o.c?1:this.mult;this.gain=[Math.round(o.h*m),Math.round(o.k*m)];this.hl=clamp(this.hl+this.gain[0],0,100);this.kl=clamp(this.kl+this.gain[1],0,100);this.ph='react';this.pt=0;
+  if(o.mika){this.mSay=o.mika;}
+  if(o.c)sfx.cricket();},
+ update(dt){this.pt+=dt;this.dh+=(this.hl-this.dh)*Math.min(1,dt*3);this.dk+=(this.kl-this.dk)*Math.min(1,dt*3);
+  if(this.ph==='time')this.mk=.5-.5*Math.cos(this.pt*this.spd*Math.PI);
+  if(this.ph==='react'){const delay=this.opt.mika?2.2:1.1;
+   if(this.pt>delay&&!this.reacted){this.reacted=true;const [gh,gk]=this.gain;
+    const say=g=>g>=28?pick(['Hahahaha!','Ei voi olla totta!','Mä en kestä!']):g>=15?pick(['Hah!','Hihi, hyvä.']):g>0?'Heh.':pick(['...','Okei?','Aha.']);
+    this.hSay=say(gh);this.kSay=say(gk);if(gh+gk>20)sfx.laugh(Math.round((gh+gk)/10));
+    for(const [g,x] of [[gh,250],[gk,690]])for(let i=0;i<Math.max(0,Math.round(g/6));i++)this.parts.push({x:x+R(-50,50),y:R(250,300),vx:R(-40,40),vy:R(-120,-60),t:0,s:pick(['HAHA','HIHI','HAH'])});}
+   if(this.pt>delay+2.2){this.reacted=false;this.r++;if(this.r<ROUNDS.length)this.ask();else this.end();}}
+  this.parts=this.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.t<1.4;});
+ },
+ end(){const avg=(this.hl+this.kl)/2;const both=this.hl>=55&&this.kl>=55;const tin=save.tinder?` Mikan puhelin värähtää: <b>uusi match</b>. Hanna katsoo omaa puhelintaan ja purskahtaa nauruun.`:'';
+  if(both){const s=avg>=88?3:avg>=72?2:1;finish(this,true,s,'Pöytä nauraa!',`Hannan nauru ${Math.round(this.hl)} %, Kaisan ${Math.round(this.kl)} %. Mika on punainen, mutta onnellinen.${tin}`);}
+  else finish(this,false,0,'Kiusallinen hiljaisuus',`Hannan nauru ${Math.round(this.hl)} %, Kaisan ${Math.round(this.kl)} % – kummankin pitää olla vähintään 55 %. Mika tilaa lisää glögiä ja tuijottaa sitä.`);},
+ key(c){if(this.ph==='ask'){const m=c.match(/^(?:Digit|Numpad)([1-3])$/);if(m)this.choose(+m[1]-1);}if(this.ph==='time'&&(c==='Space'||c==='Enter'))this.press();},
+ tap(){if(this.ph==='time')this.press();},
+ draw(){const t=T;
+  ctx.fillStyle='#2a170e';ctx.fillRect(0,0,W,H);for(let x=0;x<W;x+=48){ctx.fillStyle=x%96?'#33200f':'#2e1c0e';ctx.fillRect(x,0,46,360);}
+  // window aurora
+  ctx.save();ctx.beginPath();ctx.roundRect(40,70,150,170,10);ctx.clip();sky(t,'#061033','#1c3570',1.3);ctx.restore();ctx.strokeStyle='#1a0e07';ctx.lineWidth=8;ctx.strokeRect(40,70,150,170);
+  // shelves
+  for(let s=0;s<2;s++){ctx.fillStyle='#5a3520';ctx.fillRect(620,150+s*70,300,8);for(let i=0;i<9;i++){ctx.fillStyle=['#3c8d5a','#a63d2a','#d9b85c','#5a7fbf'][(i+s)%4];rr(632+i*32,110+s*70,16,40,4);}}
+  // neon
+  ctx.save();ctx.shadowColor='#ff4fa3';ctx.shadowBlur=22+Math.sin(t*3)*6;txt('KAUNIS JORMA',480,60,{size:52,col:Math.sin(t*7)>-.95?'#ffd1ea':'#6d3550'});ctx.shadowColor='#42f5d4';ctx.shadowBlur=14;txt('baari · karaoke · glögi',480,104,{size:20,col:'#b6fff0',w:700});ctx.restore();
+  // lamps
+  for(const x of[300,660]){ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,140);ctx.stroke();ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(x-22,160);ctx.lineTo(x+22,160);ctx.lineTo(x+12,140);ctx.lineTo(x-12,140);ctx.fill();const lg=ctx.createRadialGradient(x,170,5,x,170,180);lg.addColorStop(0,'rgba(255,190,100,.35)');lg.addColorStop(1,'rgba(255,190,100,0)');ctx.fillStyle=lg;ctx.fillRect(x-180,160,360,260);}
+  // characters
+  const hm=this.ph==='react'&&this.reacted?(this.gain[0]>=15?'laugh':this.gain[0]>0?'happy':'flat'):'happy';
+  const km=this.ph==='react'&&this.reacted?(this.gain[1]>=15?'laugh':this.gain[1]>0?'happy':'flat'):'happy';
+  const mm=this.ph==='react'&&this.reacted?(this.gain[0]+this.gain[1]>20?'laugh':'sad'):this.ph==='time'?'wow':'happy';
+  guy(250,392,{...HANNA,mood:hm,arms:hm==='laugh'?[.6,-2.2]:[.4,-.4]});
+  guy(470,392,{...MIKA,mood:mm,facepalm:this.ph==='react'&&this.reacted&&this.opt.c,arms:this.ph==='react'&&this.reacted&&this.opt.c?[.2,-2.9]:[.3,-.3],blush:this.ph==='react'});
+  guy(690,392,{...KAISA,mood:km,arms:km==='laugh'?[2.2,-.6]:[.4,-.4]});
+  guy(870,470,{...RISTO,flip:true,mood:'happy',arms:this.ph==='time'||this.ph==='react'?[.2,-2.3]:[.2,-.2]});
+  // table
+  ctx.fillStyle='#6a3d22';rr(150,358,640,26,10);ctx.fillStyle='#4c2a16';ctx.fillRect(170,384,600,70);
+  for(const x of[340,560,610]){ctx.fillStyle='rgba(200,40,40,.85)';rr(x,330,22,30,4);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x+3,333,4,20);}
+  for(const [n,x] of[['Hanna',250],['Mika',470],['Kaisa',690]]){ctx.fillStyle='#e9d3a6';rr(x-38,366,76,22,5);txt(n,x,378,{size:15,col:'#3a2412'});}
+  txt('Risto',870,300,{size:16,stroke:'rgba(0,0,0,.6)',sw:4});
+  // meters
+  bar(170,140,160,18,this.dh/100,'#ff5dbd',`Nauru ${Math.round(this.dh)}%`);bar(610,140,160,18,this.dk/100,'#ff5dbd',`Nauru ${Math.round(this.dk)}%`);
+  ctx.fillStyle='#6dfcc0';ctx.fillRect(170+160*.55-1,136,2,26);ctx.fillRect(610+160*.55-1,136,2,26);
+  if(this.hSay)bubble(250,238,this.hSay,{maxW:200});
+  if(this.kSay)bubble(690,238,this.kSay,{maxW:200});
+  if(this.rSay&&!this.reacted)bubble(860,314,this.rSay,{bg:'#ffe3a1',maxW:260,size:16});
+  if(this.mSay&&this.ph==='react'&&this.pt>.9)bubble(470,238,this.mSay,{maxW:220});
+  for(const p of this.parts){ctx.globalAlpha=1-p.t/1.4;txt(p.s,p.x,p.y,{size:18,col:'#ffd1ea',stroke:'#7a1d4e',sw:4});ctx.globalAlpha=1;}
+  if(this.ph==='time'){const x=180,w=600,y=470;ctx.fillStyle='rgba(5,10,30,.85)';rr(x-20,y-50,w+40,92,16);txt('Ajoita vitsi: välilyönti tai napautus',x+w/2,y-28,{size:18});
+   ctx.fillStyle='#ff6b6b';rr(x,y,w,26,13);ctx.fillStyle='#6dfcc0';ctx.fillRect(x+w*(this.zone-this.zw/2),y,w*this.zw,26);ctx.fillStyle='#fff';ctx.fillRect(x+w*(this.zone-.035),y,w*.07,26);ctx.fillStyle='#ffb03b';rr(x+w*this.mk-5,y-8,10,42,5);}
+  if(this.ph==='react'&&!this.opt.c&&this.pt<1.6)txt(this.tq||'',480,480,{size:26,col:'#ffb03b',stroke:'#000',sw:5});
+  if(this.ph==='react'&&this.opt.c&&this.pt>.4)txt('*sirkat sirittävät*',480,480,{size:24,col:'#9fb3e8',stroke:'#000',sw:5});
+ }}}
+
+/* ---------- ending ---------- */
+function Ending(){return{
+ enter(){const n=totalStars();const d=el(`<h2>Päivä on pulkassa</h2><p style="font-size:17px">Mika nousi sohvalta, selvisi Kaunispäältä, sai Tinder-profiilin, lauloi karaokea ja nauratti koko pöydän. Kotimatkalla revontulet loimuavat, ja Mika sanoo: ”Huomenna mennään uudestaan. Ehkä vähän myöhemmin.”</p><p class="big" style="margin:10px 0">${n} / 15 ★</p><p class="dim">${n===15?'Täydellinen päivä. Lappi kiittää.':'Kaikki tähdet saa pelaamalla vaiheita uudelleen kartalta.'}</p><div class="row" style="margin-top:14px"><button class="btn" data-a="map">Kartalle</button></div>`,'panel','left:40px;top:40px;width:520px');on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=()=>go(MapScene());sfx.win();},
+ draw(dt){sky(T,'#050d26','#1b3570',1.4);hills(420,160,'#22386e',4);hills(470,80,'#2f4c8d',1);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,480,W,60);
+  for(let i=0;i<4;i++)pine(600+i*95,500,1);
+  guy(700,486,{...MIKA,mood:'laugh',arms:[2.45,-.3]});guy(790,486,{...RISTO,mood:'laugh',arms:[.3,-2.45]});snowfall(dt,T);}
+}}
+
+go(Title());requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

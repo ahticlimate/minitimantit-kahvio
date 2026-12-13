@@ -103,3 +103,9 @@ Kaikki, joilla on linkki, voivat muokata kaikkea — kuten alkuperäisessä
 Excel-taulukossa. Sivu varmistaa erikseen, jos olet poistamassa jonkun toisen
 merkintää tai rivin, jolle on jo ilmoittauduttu. Nimi tallentuu vain selaimen
 omaan muistiin, ei palvelimelle.
+
+## Peli: Mika ja Risto Saariselällä
+
+`public/saariselka/index.html` on erillinen selainpeli (ei riippuvuuksia), joka julkaistaan
+samalla sivustolla polussa `/saariselka/`. Viisi vaihetta: sohvalta nousu, hiihto −32 °C:ssa,
+Tinder Mikan puhelimeen, karaoke ja Kaunis Jorma. Tähdet tallentuvat selaimen muistiin.
