@@ -3,53 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081230">
+<meta name="theme-color" content="#0b0630">
 <title>Mika ja Risto Saariselällä</title>
-<meta name="claude:search" content="Selainpeli, jossa kaksi kaverusta viettää päivän lappilaisessa hiihtokeskuksessa revontulten alla. Viisi minipeliä: kaverin hoputtaminen sohvalta, hiihto kovassa pakkasessa esteitä väistellen, treffisovelluksen salainen asennus kaverin puhelimeen, karaoke-rytmipeli ja vitsien ajoittaminen baarissa. Piirretty yöllinen tunnelma, tähdet ja ennätykset tallentuvat selaimeen.">
+<meta name="claude:search" content="Selainpeli, jossa kaksi kaverusta viettää päivän lappilaisessa hiihtokeskuksessa revontulten alla. Viisi minipeliä: kaverin hoputtaminen sohvalta, hiihto kovassa pakkasessa esteitä väistellen, treffisovelluksen salainen asennus kaverin puhelimeen, karaoke-rytmipeli ja vitsien ajoittaminen baarissa. 80-luvun pikseligrafiikka ja neonvärit, tähdet ja ennätykset tallentuvat selaimeen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--mag:#ff3ea5;--cyan:#29e7ff;--yel:#ffe14d;--bg:#120a2e;--ink:#f3eaff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#050a1c;overflow:hidden}
-body{display:grid;place-items:center;font:16px/1.45 Rubik,system-ui,sans-serif;color:#f4f7ff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#stage{position:relative;overflow:hidden;background:#081230;box-shadow:0 0 0 1px #1c2a55,0 30px 80px -30px #000}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+html,body{margin:0;height:100%;background:#07031a;overflow:hidden}
+body{display:grid;place-items:center;font:22px/1.15 VT323,"Courier New",monospace;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#stage{position:relative;overflow:hidden;background:#0b0630;box-shadow:0 0 0 4px #000,0 0 0 8px #2a1656,0 30px 80px -30px #000}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 140px rgba(0,0,0,.65)}
 #ui{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none}
 #ui>*{pointer-events:auto}
-.panel{position:absolute;background:rgba(7,14,38,.93);border:2px solid #2b3f7a;border-radius:20px;padding:22px 26px;box-shadow:0 20px 50px -20px #000}
+.panel{position:absolute;background:var(--bg);border:4px solid var(--mag);padding:20px 24px;box-shadow:8px 8px 0 #000,inset 0 0 0 3px #000}
 .center{left:50%;top:50%;transform:translate(-50%,-50%)}
-h1,h2,h3{font-family:"Baloo 2",Rubik,sans-serif;margin:0;line-height:1.05}
-h1{font-size:52px;font-weight:800;color:#fff}
-h2{font-size:34px;font-weight:800}
-h3{font-size:22px;font-weight:700}
+h1,h2,h3{font-family:"Press Start 2P",monospace;margin:0;line-height:1.35;font-weight:400}
+h1{font-size:40px;color:var(--yel);text-shadow:4px 4px 0 var(--mag),8px 8px 0 #000}
+h2{font-size:22px;color:var(--cyan);text-shadow:3px 3px 0 #000}
+h3{font-size:15px;color:var(--yel)}
 p{margin:8px 0}
-.dim{color:#a9b6dd}
-.acc{color:#ffb03b}
-.btn{font:700 20px/1 "Baloo 2",Rubik,sans-serif;background:#ff8a3d;color:#1d0e02;border:0;border-radius:14px;padding:12px 22px 10px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #b4561a}
-.btn:hover{background:#ffa05e}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b4561a}
-.btn:focus-visible,.opt:focus-visible,.ch:focus-visible{outline:3px solid #6dfcc0;outline-offset:3px}
-.btn.ghost{background:#1c2a55;color:#e7edff;box-shadow:0 4px 0 #0c1533}
-.btn.small{font-size:15px;min-height:36px;padding:8px 14px 6px}
+.dim{color:#b9a6e6}
+.acc{color:var(--yel)}
+.btn{font:13px/1.2 "Press Start 2P",monospace;background:var(--yel);color:#1a0b2e;border:3px solid #000;border-radius:0;padding:12px 16px;min-height:46px;cursor:pointer;box-shadow:4px 4px 0 #000}
+.btn:hover{background:#fff27a}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.btn:focus-visible,.opt:focus-visible,.ch:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn.ghost{background:#2a1656;color:var(--ink)}
+.btn.ghost:hover{background:#3b1f78}
+.btn.small{font-size:10px;min-height:36px;padding:8px 10px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.howto{background:#101d48;border-radius:12px;padding:12px 14px;margin:14px 0 18px;font-size:15px;color:#d5def8}
+.howto{background:#21104a;border-left:6px solid var(--cyan);padding:10px 14px;margin:14px 0 18px;font-size:21px;color:#e6dcff}
+.howto b{color:var(--yel);font-weight:400}
 .top{position:absolute;top:10px;right:12px;display:flex;gap:8px}
-.chs{display:grid;gap:9px}
-.ch{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;background:#101d48;border:2px solid #24356e;border-radius:14px;padding:9px 14px;color:#fff;cursor:pointer;font:inherit;min-height:56px}
-.ch:hover:not([disabled]){border-color:#ff8a3d;background:#16255a}
+.chs{display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;text-align:left;background:#1d0e44;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:8px 12px;color:var(--ink);cursor:pointer;font:inherit;min-height:56px}
+.ch:hover:not([disabled]){background:#2f176a;border-color:var(--cyan)}
 .ch[disabled]{opacity:.45;cursor:not-allowed}
-.ch .t{font:700 18px "Baloo 2",sans-serif;color:#6dfcc0}
-.ch .n{font:700 19px/1.1 "Baloo 2",sans-serif}
-.ch .pl{font-size:13px;color:#a9b6dd}
-.st{font-size:22px;letter-spacing:2px;color:#ffb03b;white-space:nowrap}
-.st i{font-style:normal;color:#34437a}
+.ch .t{font:12px "Press Start 2P",monospace;color:var(--cyan)}
+.ch .n{font-size:24px;color:#fff}
+.ch .pl{font-size:19px;color:#b9a6e6}
+.st{font-size:26px;letter-spacing:1px;color:var(--yel);white-space:nowrap}
+.st i{font-style:normal;color:#3d2a6e}
 .opts{display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#101d48;border:2px solid #2b3f7a;border-radius:12px;padding:10px 12px;color:#fff;font:500 15px/1.3 Rubik,sans-serif;cursor:pointer;min-height:44px}
-.opt:hover{border-color:#ff8a3d;background:#16255a}
-.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#ff8a3d;color:#1d0e02;font-family:"Baloo 2";font-size:16px}
-.big{font:800 64px/1 "Baloo 2",sans-serif;color:#ffb03b}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#1d0e44;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:8px 10px;color:#fff;font:20px/1.1 VT323,monospace;cursor:pointer;min-height:44px}
+.opt:hover{background:#2f176a;border-color:var(--cyan)}
+.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;background:var(--mag);color:#fff;font:11px "Press Start 2P",monospace;font-weight:400}
+.big{font:40px/1 "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 var(--mag)}
+.preview{background:#000;border:2px solid var(--cyan);padding:8px 10px;font-size:21px;min-height:44px;color:#fff;margin:8px 0}
+.preview i{color:#6f5aa8;font-style:normal}
 </style>
 </head>
 <body>
@@ -57,7 +62,9 @@ p{margin:8px 0}
 <script>
 {
 const W=960,H=540;
-const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ui=document.getElementById('ui');
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),out=cv.getContext('2d'),ui=document.getElementById('ui');
+const LO=3,lo=document.createElement('canvas');lo.width=W/LO;lo.height=H/LO;const loc=lo.getContext('2d');let ctx=loc,hiQ=[];
+function hi(f){if(ctx!==loc){f();return}const m=new DOMMatrix([LO,0,0,LO,0,0]).multiply(ctx.getTransform());const a=ctx.globalAlpha,sc=ctx.shadowColor,sb=ctx.shadowBlur;hiQ.push(()=>{const b=ctx.getTransform();ctx.setTransform(b.multiply(m));ctx.globalAlpha=a;ctx.shadowColor=sc;ctx.shadowBlur=sb;f();ctx.setTransform(b);ctx.globalAlpha=1;ctx.shadowBlur=0;});}
 function resize(){const k=Math.min(innerWidth/W,innerHeight/H);const w=Math.floor(W*k),h=Math.floor(H*k);stage.style.width=w+'px';stage.style.height=h+'px';const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ui.style.transform=`scale(${w/W})`;}
 addEventListener('resize',resize);resize();
 
@@ -67,11 +74,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-function F(size,w=800){ctx.font=`${w} ${size}px "Baloo 2", Rubik, system-ui, sans-serif`;}
-function txt(t,x,y,o={}){F(o.size||20,o.w||800);ctx.textAlign=o.align||'center';ctx.textBaseline=o.base||'middle';if(o.stroke){ctx.lineWidth=o.sw||6;ctx.strokeStyle=o.stroke;ctx.lineJoin='round';ctx.strokeText(t,x,y);}ctx.fillStyle=o.col||'#fff';ctx.fillText(t,x,y);}
+function F(size){ctx.font=size>=34?`${Math.round(size*.62)}px "Press Start 2P", monospace`:`${Math.round(size*1.3)}px VT323, "Courier New", monospace`;}
+function txt(t,x,y,o={}){hi(()=>{F(o.size||20);ctx.textAlign=o.align||'center';ctx.textBaseline=o.base||'middle';if(o.stroke){ctx.lineWidth=o.sw||6;ctx.strokeStyle=o.stroke;ctx.lineJoin='miter';ctx.strokeText(t,x,y);}ctx.fillStyle=o.col||'#fff';ctx.fillText(t,x,y);});}
 function wrap(t,maxW){const words=t.split(' ');const out=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test}if(line)out.push(line);return out;}
-function bubble(x,y,t,o={}){const size=o.size||17;F(size,700);const lines=wrap(t,o.maxW||230);const lh=size*1.18;let w=0;for(const l of lines)w=Math.max(w,ctx.measureText(l).width);w+=26;const h=lines.length*lh+16;let bx=clamp(x-w/2,8,W-w-8);const by=y-h-14;ctx.fillStyle=o.bg||'#fff';rr(bx,by,w,h,14);ctx.beginPath();ctx.moveTo(clamp(x-9,bx+10,bx+w-28),by+h-1);ctx.lineTo(clamp(x+9,bx+28,bx+w-10),by+h-1);ctx.lineTo(clamp(x,bx+14,bx+w-14),y);ctx.fill();ctx.fillStyle=o.col||'#14183a';ctx.textAlign='left';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,bx+13,by+9+i*lh));}
-function bar(x,y,w,h,f,col,label,o={}){ctx.fillStyle='rgba(5,10,30,.75)';rr(x-3,y-3,w+6,h+6,(h+6)/2);ctx.fillStyle=o.back||'#1c2a55';rr(x,y,w,h,h/2);if(f>0){ctx.fillStyle=col;rr(x,y,Math.max(h,w*clamp(f,0,1)),h,h/2);}if(label)txt(label,x+w/2,y+h/2+1,{size:Math.min(18,h-2),col:'#fff',stroke:'rgba(0,0,0,.55)',sw:4});}
+function bubble(x,y,t,o={}){hi(()=>bubble_(x,y,t,o));}
+function bubble_(x,y,t,o){const size=o.size||17;F(size,700);const lines=wrap(t,o.maxW||230);const lh=size*1.18;let w=0;for(const l of lines)w=Math.max(w,ctx.measureText(l).width);w+=26;const h=lines.length*lh+16;let bx=clamp(x-w/2,8,W-w-8);const by=y-h-14;ctx.fillStyle='#000';ctx.fillRect(bx-3,by-3,w+6,h+6);ctx.fillRect(clamp(x-6,bx,bx+w),by+h,12,y-by-h+3);ctx.fillStyle=o.bg||'#fff';ctx.fillRect(bx,by,w,h);ctx.beginPath();ctx.moveTo(clamp(x-9,bx+10,bx+w-28),by+h-1);ctx.lineTo(clamp(x+9,bx+28,bx+w-10),by+h-1);ctx.lineTo(clamp(x,bx+14,bx+w-14),y);ctx.fill();ctx.fillStyle=o.col||'#14183a';ctx.textAlign='left';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,bx+13,by+9+i*lh));}
+function bar(x,y,w,h,f,col,label,o={}){hi(()=>{ctx.fillStyle='#000';ctx.fillRect(x-4,y-4,w+8,h+8);ctx.fillStyle=o.back||'#2a1656';ctx.fillRect(x,y,w,h);if(f>0){ctx.fillStyle=col;ctx.fillRect(x,y,Math.max(4,w*clamp(f,0,1)),h);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y,Math.max(4,w*clamp(f,0,1)),Math.max(2,h/5));}});if(label)txt(label,x+w/2,y+h/2+1,{size:Math.min(18,h-2),col:'#fff',stroke:'rgba(0,0,0,.55)',sw:4});}
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
@@ -129,18 +137,20 @@ const starsHTML=n=>`<span class="st">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</
 /* ---------- world drawing ---------- */
 const STARS=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*300,r:Math.random()<.15?2:1,f:R(.5,2),p:R(0,6)}));
 const FLAKES=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,v:R(18,50),s:R(1,2.6),p:R(0,6)}));
-function sky(t,a='#060f2c',b='#1a2f68',aur=1){
- const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#fff';for(const s of STARS){ctx.globalAlpha=.35+.65*Math.abs(Math.sin(t*s.f+s.p));ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function bands(y0,y1,a,b,n=10,x0=0,w=W){const A=hex(a),B=hex(b),h=(y1-y0)/n;for(let i=0;i<n;i++){const k=n>1?i/(n-1):0;ctx.fillStyle=`rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')})`;ctx.fillRect(x0,y0+i*h,w,h+1);}}
+function sun(x,y,r){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();bands(y-r,y+r,'#ffe14d','#ff3ea5',8,x-r,r*2);ctx.globalCompositeOperation='destination-out';for(let i=0;i<6;i++){const yy=y+r*.1+i*i*4+i*10;ctx.fillRect(x-r,yy,r*2,3+i*2);}ctx.restore();}
+function grid(y0,col='#ff3ea5',bg='#1b0838'){ctx.fillStyle=bg;ctx.fillRect(0,y0,W,H-y0);ctx.fillStyle=col;ctx.fillRect(0,y0,W,3);const off=(T*.6)%1;for(let i=0;i<9;i++){const k=(i+off)/9;const y=y0+(H-y0)*k*k;ctx.fillRect(0,y,W,3);}ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();for(let i=-12;i<=12;i++){ctx.moveTo(W/2+i*30,y0);ctx.lineTo(W/2+i*190,H);}ctx.stroke();}
+function sky(t,a='#0b0630',b='#4a1466',aur=1){
+ bands(0,H,a,b,12);
+ ctx.fillStyle='#fff';for(const s of STARS){if(Math.sin(t*s.f+s.p)>-.3)ctx.fillRect(Math.round(s.x/3)*3,Math.round(s.y/3)*3,s.r*3,s.r*3)}
  if(aur)aurora(t,aur);
 }
 function aurora(t,k=1){
- ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.save();
  for(let n=0;n<3;n++){
   const top=x=>70+n*22+Math.sin(x*.006+t*.35+n*1.7)*34+Math.sin(x*.017-t*.6+n)*12;
-  const gr=ctx.createLinearGradient(0,20,0,250);const c=n===2?'150,120,255':'70,255,170';
-  gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(.35,`rgba(${c},${(.26-n*.06)*k})`);gr.addColorStop(1,`rgba(${c},0)`);
-  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,top(0)-50);
+  ctx.fillStyle=[`rgba(60,255,170,${.24*k})`,`rgba(41,231,255,${.18*k})`,`rgba(255,62,165,${.16*k})`][n];ctx.beginPath();ctx.moveTo(0,top(0)-50);
   for(let x=0;x<=W;x+=24)ctx.lineTo(x,top(x)-50);
   for(let x=W;x>=0;x-=24)ctx.lineTo(x,top(x)+70+Math.sin(x*.03+t)*16);
   ctx.closePath();ctx.fill();
@@ -191,7 +201,7 @@ function heart(x,y,s,col='#ff4d6d'){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo
 /* ---------- scene manager ---------- */
 let scene=null,T=0,last=performance.now();
 function go(s){clearUI();down.clear();scene=s;s.enter&&s.enter();}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const d=cv.width/W;ctx.setTransform(d,0,0,cv.height/H,0,0);if(scene){if(scene.update)scene.update(dt);scene.draw(dt);}requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(scene){if(scene.update)scene.update(dt);ctx=loc;hiQ=[];loc.setTransform(1/LO,0,0,1/LO,0,0);loc.globalAlpha=1;loc.shadowBlur=0;scene.draw(dt);out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.drawImage(lo,0,0,cv.width,cv.height);ctx=out;out.setTransform(cv.width/W,0,0,cv.height/H,0,0);for(const f of hiQ)f();ctx=loc;}requestAnimationFrame(frame);}
 
 /* ---------- chapters ---------- */
 const CH=[
@@ -203,7 +213,7 @@ const CH=[
   howto:'Ohjaa <b>nuolilla</b> tai <b>A / D</b>, tai pidä sormea ruudun vasemmalla tai oikealla puolella. Väistä kuusia, kiviä ja poroja. <b>Kuuma mehu</b> lämmittää.'},
  {id:'tinder',time:'16.00',name:'Tinder Mikan puhelimeen',place:'Mökin sauna',make:()=>Tinder(),
   story:'Mika lähti saunaan ja jätti puhelimensa pöydälle. Risto saa ajatuksen: jos Mika ei itse ehdi, kaveri auttaa.',
-  howto:'1) Toista Mikan avauskuvio napauttamalla pisteitä (tai 1–9). 2) <b>Pidä pohjassa</b> välilyöntiä tai sormea puhelimella. Kun saunan ovi narahtaa, <b>piilota puhelin (H)</b>. 3) Tee Mikalle profiili ennen kuin hän tulee saunasta.'},
+  howto:'1) Toista Mikan avauskuvio napauttamalla pisteitä (tai 1–9). 2) <b>Pidä pohjassa</b> välilyöntiä tai sormea puhelimella. Kun saunan ovi narahtaa, <b>piilota puhelin (H)</b>. 3) Tee Mikalle profiili. 4) Match vastaa – kokoa Mikan nimissä <b>iskevä vastaus</b> palasista. Kaikki ennen kuin Mika tulee saunasta.'},
  {id:'karaoke',time:'20.00',name:'Karaoke-ilta',place:'Hotellin karaokebaari',make:()=>Karaoke(),
   story:'Risto valitsi biisin. Mika pitää toista mikkiä kuin poroa sarvista. Yleisö odottaa.',
   howto:'Paina <b>D, F, J, K</b> (tai nuolia, tai napauta kaistaa), kun nuotti osuu ympyrään. Jos yleisön innostus loppuu, lavalta lähdetään.'},
@@ -218,8 +228,8 @@ const totalStars=()=>CH.reduce((s,c)=>s+(save.stars[c.id]||0),0);
 function Title(){return{
  enter(){const d=el(`<h1>Mika &amp; Risto<br><span class="acc">Saariselällä</span></h1><p class="dim" style="font-size:18px;max-width:420px">Yksi päivä Lapissa: sohva, pakkanen, sauna, karaoke ja Kaunis Jorma.</p><div class="row" style="margin-top:18px"><button class="btn" data-a="go">Aloita seikkailu</button></div>`,'','position:absolute;left:48px;top:120px;');
   on(d,'[data-a=go]',()=>go(MapScene()));uiPrimary=()=>{ac();go(MapScene())};},
- draw(dt){sky(T);hills(430,170,'#24386e',1);hills(470,90,'#33508f',3);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,470,W,70);
-  for(let i=0;i<9;i++)pine(30+i*120+(i%2)*30,500+(i%3)*12,1.1);
+ draw(dt){sky(T);sun(700,380,150);hills(420,150,'#3a1d6e',1);hills(455,80,'#26125a',3);grid(470);
+  for(let i=0;i<9;i++)pine(30+i*120+(i%2)*30,490+(i%3)*12,1.1,'#0f3b3a');
   guy(640,478,{...MIKA,mood:'happy',arms:[2.45,-.2],label:'Mika'});guy(760,478,{...RISTO,mood:'laugh',arms:[.2,-2.45],label:'Risto'});
   snowfall(dt,T);}
 }}
@@ -235,16 +245,16 @@ function MapScene(){return{
   const next=CH.findIndex((c,i)=>unlocked(i)&&!save.stars[c.id]);
   uiPrimary=()=>{ac();go(Intro(CH[next>=0?next:0]))};
   },
- draw(dt){sky(T,'#050d26','#173064');hills(380,200,'#1f3366',2);hills(450,120,'#2c4685',5);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,480,W,60);
-  for(let i=0;i<5;i++)pine(40+i*95,505,1);
-  txt('KAUNISPÄÄ',150,200,{size:16,col:'#9fb3e8'});
+ draw(dt){sky(T);sun(240,400,130);hills(380,200,'#3a1d6e',2);hills(450,120,'#26125a',5);grid(480);
+  for(let i=0;i<5;i++)pine(40+i*95,505,1,'#0f3b3a');
+  txt('KAUNISPÄÄ',150,200,{size:16,col:'#ffe14d'});
   guy(150,486,{...MIKA,s:.9,mood:'happy'});guy(250,486,{...RISTO,s:.9,mood:'happy',flip:true});
   snowfall(dt,T,.7);}
 }}
 
 /* ---------- intro / result ---------- */
 function Intro(ch){const sc=ch.make();sc.ch=ch;sc.paused=true;const base=sc.enter;
- sc.enter=function(){const d=el(`<p class="acc" style="margin:0;font:700 16px 'Baloo 2'">${ch.time} · ${esc(ch.place)}</p><h2>${esc(ch.name)}</h2><p style="font-size:17px">${esc(ch.story)}</p><div class="howto">${ch.howto}</div><div class="row"><button class="btn" data-a="go">Aloita</button><button class="btn ghost" data-a="map">Kartalle</button></div>`,'panel center','width:600px');
+ sc.enter=function(){const d=el(`<p class="acc" style="margin:0;font:11px 'Press Start 2P'">${ch.time} · ${esc(ch.place)}</p><h2>${esc(ch.name)}</h2><p style="font-size:17px">${esc(ch.story)}</p><div class="howto">${ch.howto}</div><div class="row"><button class="btn" data-a="go">Aloita</button><button class="btn ghost" data-a="map">Kartalle</button></div>`,'panel center','width:600px');
   const start=()=>{ac();clearUI();sc.paused=false;topBar();base&&base.call(sc);};
   on(d,'[data-a=go]',start);on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=start;};
  const upd=sc.update;sc.update=function(dt){if(!this.paused&&!this.done)upd.call(this,dt);else if(this.idle)this.idle(dt);};
@@ -268,17 +278,17 @@ function Sohva(){
  const TEMPT=[['Seuraava jakso alkaa 5 s','Ei kai sitä voi kesken jättää?'],['Sipsipussissa on vielä puolet','Ei niitä voi tähän jättää.'],['Ulkona on −32 °C','Kolkyt kaks astetta, Risto. Kolkyt kaks.'],['Sohva on just sopivan lämmin','Tää sohva rakastaa mua.'],['Yhdet päiväunet?','Kymmenen minuuttia vaan...'],['Tulospalvelu päivittyi','Hetki, pitää kattoo tulokset.'],['Kahvi on vielä keittämättä','Ilman kahvia en liiku.'],['Monot on märät eilisestä','Märillä monoilla ei hiihdetä.'],['Peitto on niin pehmeä','Peitto sanoo et jää.']];
  const SLOTS=[{x:24,y:96,k:'KeyA',l:'A'},{x:340,y:78,k:'KeyS',l:'S'},{x:656,y:96,k:'KeyD',l:'D'}];
  const PUSH=['Ylös siitä!','Rinne odottaa!','Lunta on puoli metriä!','Hissit aukes jo!','Mä kannan sun sukset!','Huipulla on revontulet!','Glögi odottaa huipulla!'];
- return{t:0,mot:12,time:40,cards:[null,null,null],next:1.2,mSay:'Viel yks jakso...',mT:3,rSay:'',rT:0,pushT:0,fx:[],
+ return{t:0,mot:25,time:50,cards:[null,null,null],next:1.2,mSay:'Viel yks jakso...',mT:3,rSay:'',rT:0,pushT:0,fx:[],
  update(dt){this.t+=dt;this.time-=dt;const n=this.cards.filter(Boolean).length;
-  this.mot=Math.max(0,this.mot-(4.5+n*4.5)*dt);
-  this.next-=dt;if(this.next<=0){const free=this.cards.map((c,i)=>c?-1:i).filter(i=>i>=0);if(free.length){const i=pick(free);const used=this.cards.filter(Boolean).map(c=>c.d);const d=pick(TEMPT.filter(x=>!used.includes(x)));this.cards[i]={d,life:0};sfx.buzz();}this.next=R(1.1,2.4)-Math.min(.5,this.t*.012);}
-  this.cards.forEach((c,i)=>{if(!c)return;c.life+=dt;if(c.life>5.5){this.cards[i]=null;this.mot=Math.max(0,this.mot-10);this.mSay=c.d[1];this.mT=2.5;sfx.bad();}});
+  if(this.mot<100)this.mot=Math.max(0,this.mot-(2+n*2.2)*dt);
+  this.next-=dt;if(this.next<=0){const free=this.cards.map((c,i)=>c?-1:i).filter(i=>i>=0);if(free.length>(this.t<12?2:0)){const i=pick(free);const used=this.cards.filter(Boolean).map(c=>c.d);const d=pick(TEMPT.filter(x=>!used.includes(x)));this.cards[i]={d,life:0};sfx.buzz();}this.next=R(2.2,3.6)-Math.min(.6,this.t*.012);}
+  this.cards.forEach((c,i)=>{if(!c)return;c.life+=dt;if(c.life>7){this.cards[i]=null;this.mot=Math.max(0,this.mot-6);this.mSay=c.d[1];this.mT=2.5;sfx.bad();}});
   this.mT-=dt;this.rT-=dt;this.pushT-=dt;
   this.fx=this.fx.filter(f=>(f.t+=dt)<.8);
-  if(this.mot>=100){const s=this.t<20?3:this.t<29?2:1;this.mSay='No okei! Missä mun pipo on?';this.mT=9;finish(this,true,s,'Mika on jaloillaan!',`Mika nousi sohvalta ${this.t.toFixed(1)} sekunnissa. Peitto jäi kaipaamaan.`);}
+  if(this.mot>=100){const s=this.t<16?3:this.t<26?2:1;this.mSay='No okei! Missä mun pipo on?';this.mT=9;finish(this,true,s,'Mika on jaloillaan!',`Mika nousi sohvalta ${this.t.toFixed(1)} sekunnissa. Peitto jäi kaipaamaan.`);}
   else if(this.time<=0){this.mSay='Zzz...';this.mT=9;finish(this,false,0,'Mika nukahti',`Sohva voitti tällä kertaa. Mikan motivaatio jäi ${Math.round(this.mot)} prosenttiin.`);}
  },
- push(){this.mot=Math.min(100,this.mot+4.4);this.pushT=.15;sfx.click();if(this.rT<=0&&Math.random()<.35){this.rSay=pick(PUSH);this.rT=1.6;}
+ push(){this.mot=Math.min(100,this.mot+4.5);this.pushT=.15;sfx.click();if(this.rT<=0&&Math.random()<.35){this.rSay=pick(PUSH);this.rT=1.6;}
   if(this.mT<=0&&Math.random()<.18){this.mSay=this.mot<40?pick(['Viis minuuttia vielä...','Mmmh...','Älä huuda, on aamu.']):this.mot<75?pick(['Okei okei, mä istun jo.','Onks siel oikeesti kylmä?']):pick(['Missä mun lapaset on?','No tullaan tullaan!']);this.mT=1.8;}},
  kill(i){const c=this.cards[i];if(!c)return;this.cards[i]=null;sfx.pop();const s=SLOTS[i];this.fx.push({x:s.x+140,y:s.y+32,t:0});this.mot=Math.min(100,this.mot+2);},
  key(c){if(c==='Space'||c==='Enter')this.push();SLOTS.forEach((s,i)=>{if(s.k===c)this.kill(i)});},
@@ -311,11 +321,11 @@ function Sohva(){
   if(this.mT>0){const p=st===0?[260,345]:st===1?[300,270]:[600,318];bubble(p[0],p[1],this.mSay);}
   if(this.rT>0)bubble(700,330,this.rSay,{bg:'#ffe3a1'});
   // cards
-  this.cards.forEach((c,i)=>{if(!c)return;const s=SLOTS[i];const sc=Math.min(1,c.life*6);const warn=c.life>3.8&&Math.sin(c.life*20)>0;
+  this.cards.forEach((c,i)=>{if(!c)return;const s=SLOTS[i];const sc=Math.min(1,c.life*6);const warn=c.life>5.2&&Math.sin(c.life*20)>0;
    ctx.save();ctx.translate(s.x+140,s.y+35);ctx.scale(sc,sc);ctx.rotate((i-1)*.03);
    ctx.fillStyle=warn?'#ff5d5d':'#fff6d6';rr(-140,-35,280,70,14);ctx.fillStyle='#ff8a3d';rr(-132,-24,40,48,10);txt(s.l,-112,1,{size:26,col:'#1d0e02'});
-   F(17,700);ctx.fillStyle='#1d1430';ctx.textAlign='left';ctx.textBaseline='middle';const ls=wrap(c.d[0],170);ls.forEach((l,j)=>ctx.fillText(l,-82,(j-(ls.length-1)/2)*19));
-   ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-82,26,170,4);ctx.fillStyle='#e0393e';ctx.fillRect(-82,26,170*(1-c.life/5.5),4);ctx.restore();});
+   hi(()=>{F(17);ctx.fillStyle='#1d1430';ctx.textAlign='left';ctx.textBaseline='middle';const ls=wrap(c.d[0],180);ls.forEach((l,j)=>ctx.fillText(l,-82,(j-(ls.length-1)/2)*20));});
+   ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-82,26,170,4);ctx.fillStyle='#e0393e';ctx.fillRect(-82,26,170*(1-c.life/7),4);ctx.restore();});
   for(const f of this.fx){ctx.globalAlpha=1-f.t/.8;txt('POIS!',f.x,f.y-f.t*40,{size:26,col:'#6dfcc0',stroke:'#0b2b22',sw:5});ctx.globalAlpha=1;}
   // hud
   bar(24,24,560,30,this.mot/100,this.mot<40?'#ff6b6b':this.mot<78?'#ffb03b':'#6dfcc0',`Mikan motivaatio ${Math.round(this.mot)} %`);
@@ -356,7 +366,7 @@ function Hiihto(){
   else if(this.warm<=0){this.warm=0;finish(this,false,0,'Nenänpää jäätyi',`Pakkanen voitti ${Math.round(this.dist)} metrin kohdalla. Rinnepalvelu toi kuumaa mehua ja vilttiä.`);}
  },
  tap(x){this.pl=x<W/2;this.pr=x>=W/2;},move(x){this.pl=x<W/2;this.pr=x>=W/2;},release(){this.pl=this.pr=false;},
- draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfeaf8');g.addColorStop(1,'#f6faff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ draw(){bands(0,H,'#c9d6ff','#ffffff',6);
   ctx.fillStyle='#c7d8ee';for(let i=0;i<40;i++){const y=((i*97-this.scroll*.999)%(H+40)+H+40)%(H+40)-20;const x=(i*233)%W;ctx.fillRect(x,y,18,2);}
   // side forest
   for(let i=0;i<8;i++){const y=((i*90-this.scroll)%(H+120)+H+120)%(H+120)-40;pine(18,y,.8,'#1d4a3f');pine(942,(y+45)%(H+80),.8,'#1d4a3f');}
@@ -375,7 +385,7 @@ function Hiihto(){
   if(this.sayT>0)bubble(this.mx,PY-168,this.say,{size:15,maxW:180});
   for(const p of this.pops){ctx.globalAlpha=1-p.t/.9;txt(p.s,p.x,p.y-p.t*50,{size:24,col:p.s[0]==='+'?'#e0393e':'#1b2a50',stroke:'#fff',sw:5});ctx.globalAlpha=1;}
   // frost
-  const fz=clamp(1-this.warm/100,0,1);if(fz>.05){const rg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85);rg.addColorStop(0,'rgba(190,225,255,0)');rg.addColorStop(1,`rgba(190,225,255,${fz*.9})`);ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
+  const fz=clamp(1-this.warm/100,0,1);if(fz>.05){for(let i=0;i<4;i++){ctx.fillStyle=`rgba(200,235,255,${fz*.25})`;const m=i*36*fz+12;ctx.fillRect(0,0,W,m);ctx.fillRect(0,H-m,W,m);ctx.fillRect(0,0,m,H);ctx.fillRect(W-m,0,m,H);}}
   if(this.gustT>0){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;for(let i=0;i<10;i++){const y=(i*53+T*200)%H;const x=((T*900*this.gustDir+i*170)%W+W)%W;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60*this.gustDir,y);ctx.stroke();}}
   bar(24,H-46,300,26,this.warm/100,this.warm<30?'#ff6b6b':'#ff9a3d',`Lämpö ${Math.round(this.warm)} %`);
   bar(W-344,H-46,320,26,this.dist/this.goal,'#3d7bff',`${Math.round(this.dist)} / ${this.goal} m`);
@@ -386,6 +396,18 @@ function Hiihto(){
    3. TINDER
    ====================================================== */
 function Tinder(){
+ const CHAT=[
+  {them:'Moi! Oliks se kuva oikeesti Kaunispäältä? Näytät vähän jäätyneeltä.',
+   slots:[[['Moi!',8],['Hei kaunis,',3],['No terve,',6]],
+          [['−32 astetta, mut sun viesti sulatti viikset.',16],['Joo, nenä on vieläkin jäässä.',9],['Mulla on 40 kuvaa lisää huipulta, haluutko nähdä kaikki?',1]],
+          [['Tuutko sulattamaan ne Kaunis Jormaan illalla?',16],['Mitä sä teet täällä?',9],['Vastaa pian, oon tosi yksinäinen.',0]]],
+   great:'Hahah! Ehkä tuunkin. Kaisa tulee mukaan.',ok:'Heh, ihan hauska.',bad:'...okei?'},
+  {them:'Mitä sä muuten teet, kun et hiihdä?',
+   slots:[[['Rehellisesti?',8],['Noh,',5],['Oon sijoittaja.',1]],
+          [['makaan sohvalla niin ammattimaisesti, että kaveri joutuu hoputtamaan mut ylös.',16],['laulan karaokea, joskus jopa nuotissa.',12],['katon tulospalvelua sipsit kädessä.',4]],
+          [['Mut sä voisit olla hyvä syy nousta.',16],['Tänään kuulet sen livenä.',12],['Siinä kaikki.',1]]],
+   great:'Okei, toi oli hyvä. Nähdään Jormassa!',ok:'Haha, katotaan illalla.',bad:'Aha. No moi.'},
+ ];
  const DOT=i=>[410+70*(i%3),250+70*Math.floor(i/3)];
  function makePattern(){for(;;){const p=[Math.floor(Math.random()*9)];while(p.length<5){const c=p[p.length-1];const nb=[];for(let j=0;j<9;j++){if(p.includes(j))continue;if(Math.abs(j%3-c%3)<=1&&Math.abs(Math.floor(j/3)-Math.floor(c/3))<=1)nb.push(j);}if(!nb.length)break;p.push(pick(nb));}if(p.length===5)return p;}}
  const STEPS=[
@@ -393,20 +415,45 @@ function Tinder(){
   {h:'Esittelyteksti',o:[['Etsin jotain yhtä lämmintä kuin sohva −32 asteen pakkasessa.',30],['Hiihdän, laulan karaokea ja nousen sohvalta (joskus).',35],['Moi.',4]]},
   {h:'Kiinnostuksen kohteet',o:[['Sauna · Revontulet · Glögi',30],['Tulospalvelu · Sipsit · Päiväunet',8],['Karaoke · Hiihto · Kaunis Jorma',30]]},
  ];
- return{t:0,ph:'peek',pt:0,pat:makePattern(),entry:[],susp:0,sauna:90,prog:0,holding:false,ev:null,nextEv:2.5,hideT:0,say:'',sayT:0,mSay:'',mT:0,step:0,picks:[],score:0,shake:0,
+ return{t:0,ph:'peek',pt:0,pat:makePattern(),entry:[],susp:0,sauna:150,msgs:[],q:[],qt:0,ci:0,chat:0,sel:[],prog:0,holding:false,ev:null,nextEv:2.5,hideT:0,say:'',sayT:0,mSay:'',mT:0,step:0,picks:[],score:0,shake:0,
  enter(){this.hideBtn=null;},
  setPhase(p){this.ph=p;this.pt=0;if(this.panel){this.panel.remove();this.panel=null;}
   if(p==='unlock'){this.panel=el(`<button class="btn small ghost">Katso kuvio uudelleen (+epäily)</button>`,'','position:absolute;left:660px;top:460px');on(this.panel,'button',()=>{this.susp+=12;this.entry=[];this.setPhase('peek');});}
   if(p==='install'){this.panel=el(`<button class="btn" style="width:230px;min-height:70px;font-size:24px;background:#6dfcc0;box-shadow:0 4px 0 #2a9c70">PIILOTA (H)</button>`,'','position:absolute;left:680px;top:420px');on(this.panel,'button',()=>this.hide());}
   if(p==='profile')this.showStep();
+  if(p==='chat'){this.msgs=[];this.ci=0;this.chat=0;this.qt=0;this.q=[{wait:1.3,them:CHAT[0].them},{fn:()=>this.compose()}];}
  },
  showStep(){if(this.panel)this.panel.remove();const s=STEPS[this.step];
-  this.panel=el(`<p class="acc" style="margin:0;font:700 15px 'Baloo 2'">Vaihe ${this.step+1}/3</p><h3>${esc(s.h)}</h3><div class="opts" style="margin-top:10px">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>`,'panel','left:640px;top:84px;width:300px;padding:16px');
+  this.panel=el(`<p class="acc" style="margin:0;font:11px 'Press Start 2P'">Vaihe ${this.step+1}/3</p><h3>${esc(s.h)}</h3><div class="opts" style="margin-top:10px">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>`,'panel','left:640px;top:84px;width:300px;padding:16px');
   on(this.panel,'.opt',b=>this.choose(+b.dataset.i));},
  choose(i){if(this.ph!=='profile')return;const o=STEPS[this.step].o[i];this.picks.push(o[0]);this.score+=o[1];this.say=o[1]>=30?pick(['Täydellinen.','Tää toimii!','Mika kiittää myöhemmin.']):o[1]>=20?'Ihan ok.':'Hmm... no, Mikalta tää on uskottava.';this.sayT=1.6;sfx.ok();
   this.step++;if(this.step<3)this.showStep();else{this.setPhase('match');sfx.win();}},
  hide(){if(this.ph!=='install'||this.hideT>0)return;this.hideT=1.7;this.holding=false;sfx.pop();},
- begin(){},
+ compose(){this.sel=[];this.showCompose();},
+ showCompose(){if(this.panel)this.panel.remove();const ex=CHAT[this.ci],k=this.sel.length;
+  const prev=this.sel.map((i,j)=>esc(ex.slots[j][i][0])).join(' ')||'<i>valitse palaset...</i>';
+  const body=k<3?`<h3>${['Avaus','Pääosa','Lopetus'][k]} (${k+1}/3)</h3><div class="preview">${prev}</div><div class="opts">${ex.slots[k].map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>`
+   :`<h3>Valmis viesti</h3><div class="preview">${prev}</div><div class="row"><button class="btn" data-a="send">Lähetä</button><button class="btn ghost small" data-a="redo">Uusiksi</button></div>`;
+  this.panel=el(`<p class="acc" style="margin:0 0 6px;font:11px 'Press Start 2P'">Vastaus Hannalle ${this.ci+1}/${CHAT.length}</p>${body}`,'panel','left:636px;top:70px;width:310px;padding:14px');
+  on(this.panel,'.opt',b=>this.pickPart(+b.dataset.i));on(this.panel,'[data-a=send]',()=>this.send());on(this.panel,'[data-a=redo]',()=>this.compose());},
+ pickPart(i){if(this.ph!=='chat'||this.sel.length>=3||this.q.length)return;this.sel.push(i);sfx.click();this.showCompose();},
+ send(){if(this.sel.length<3||this.q.length)return;const ex=CHAT[this.ci];const sc=this.sel.reduce((a,i,j)=>a+ex.slots[j][i][1],0);
+  this.msgs.push({me:true,t:this.sel.map((i,j)=>ex.slots[j][i][0]).join(' ')});this.chat+=sc;sfx.ok();this.sel=[];if(this.panel){this.panel.remove();this.panel=null;}
+  const re=sc>=34?ex.great:sc>=20?ex.ok:ex.bad;this.say=sc>=34?'Iskevä!':sc>=20?'No, menettelee.':'Auts. Mika ei ois sanonut noin.';this.sayT=1.8;
+  this.q=[{wait:1.6,them:re}];this.ci++;
+  if(this.ci<CHAT.length)this.q.push({wait:1.4,them:CHAT[this.ci].them},{fn:()=>this.compose()});else this.q.push({wait:1.8,fn:()=>this.endChat()});},
+ endChat(){const chatPct=Math.round(this.chat/(CHAT.length*40)*100);const tot=Math.round((this.score+chatPct)/2);const s=tot>=85&&this.susp<40?3:tot>=60&&this.susp<80?2:1;save.tinder=Math.max(save.tinder||0,tot);
+  finish(this,true,s,'Treffit sovittu!',`Profiili ${this.score}/100, chatti ${chatPct}/100, epäily ${Math.round(this.susp)} %. Mika tulee saunasta: ”Mitä sä virnistelet?” – ”En mitään. Mennään illalla Jormaan.”`);},
+ drawChat(){const t=T;ctx.fillStyle='#ff4d6d';ctx.fillRect(362,32,236,62);ctx.fillStyle=HANNA.hair;circ(398,63,17);ctx.fillStyle=HANNA.skin;circ(398,66,12);ctx.fillStyle='#1b1b28';circ(394,64,2);circ(402,64,2);
+  txt('Hanna',424,58,{size:22,align:'left'});txt('match Mikan kanssa',424,78,{size:13,align:'left',col:'#ffe3ec'});
+  F(16);const items=this.msgs.map(m=>{const ls=wrap(m.t,150);let w=0;for(const l of ls)w=Math.max(w,ctx.measureText(l).width);return{m,ls,w:w+18,h:ls.length*20+12};});
+  let y=436;const typing=this.q.length&&this.q[0].them;if(typing){ctx.fillStyle='#3b2a6e';ctx.fillRect(374,y-30,64,30);for(let i=0;i<3;i++){ctx.fillStyle=Math.floor(t*4)%3===i?'#fff':'#8d7cc2';ctx.fillRect(388+i*14,y-18,7,7);}y-=40;}
+  for(let k=items.length-1;k>=0;k--){const it=items[k];if(y-it.h<114)break;const x=it.m.me?586-it.w:374;y-=it.h;ctx.fillStyle=it.m.me?'#ff4d6d':'#3b2a6e';ctx.fillRect(x,y,it.w,it.h);const ls=it.ls,yy=y;hi(()=>{F(16);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='top';ls.forEach((l,j)=>ctx.fillText(l,x+9,yy+6+j*20));});y-=10;}
+  ctx.fillStyle='#ff4d6d';ctx.fillRect(362,94,236,16);
+  ctx.fillStyle='#000';ctx.fillRect(372,448,216,50);ctx.fillStyle='#29e7ff';ctx.fillRect(372,448,216,3);
+  const ex=CHAT[this.ci];const draft=ex&&this.sel.length?this.sel.map((i,j)=>ex.slots[j][i][0]).join(' '):'';
+  hi(()=>{F(15);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=draft?'#fff':'#6f5aa8';const ls=draft?wrap(draft,196):['Kirjoita viesti...'];ls.slice(-2).forEach((l,j)=>ctx.fillText(l,380,456+j*19));if(draft&&Math.floor(t*2)%2){ctx.fillStyle='#29e7ff';ctx.fillRect(380+ctx.measureText(ls[ls.length-1]).width+2,456+Math.min(1,ls.length-1)*19,8,17);}});
+ },
  update(dt){this.t+=dt;this.pt+=dt;this.sauna-=dt;this.sayT-=dt;this.mT-=dt;this.shake=Math.max(0,this.shake-dt);
   if(this.ph==='peek'&&this.pt>this.pat.length*.5+.8)this.setPhase('unlock');
   if(this.ph==='install'){this.hideT-=dt;
@@ -414,8 +461,8 @@ function Tinder(){
    if(this.ev){this.ev.t-=dt;if(this.ev.t<=0){if(this.ev.k==='door'){if(this.hideT>0){this.mSay=pick(['Risto, tuu saunaan!','Onks täällä joku? Ai sä.','Heitä lisää puita!']);this.mT=1.8;}else{this.susp+=38;this.shake=.4;this.mSay=pick(['Mitä sä mun puhelimella teet?!','Risto?! Mun puhelin!','Kenelle sä viestittelet?']);this.mT=2.2;this.say='Katoin vaan kelloa!';this.sayT=2;sfx.bad();}}this.ev=null;this.nextEv=R(2.2,3.8);}}
    else{this.nextEv-=dt;if(this.nextEv<=0){const k=Math.random()<.65?'door':'loyly';this.ev={k,t:k==='door'?1.35:1.2};if(k==='door')sfx.creak();else sfx.steam();}}
    if(this.prog>=100){this.setPhase('profile');sfx.ok();}}
-  if(this.ph==='match'&&this.pt>2.6){const s=this.score>=85&&this.susp<40?3:this.score>=55&&this.susp<80?2:1;save.tinder=Math.max(save.tinder||0,this.score);
-   finish(this,true,s,'Profiili on julki!',`Swaippipotentiaali ${this.score}/100, epäily ${Math.round(this.susp)} %. Mika tulee saunasta: ”Mitä sä virnistelet?” – ”En mitään.”`);}
+  if(this.ph==='match'&&this.pt>2.6)this.setPhase('chat');
+  if(this.ph==='chat'&&this.q.length){const h=this.q[0];this.qt+=dt;if(this.qt>=(h.wait||0)){this.q.shift();this.qt=0;if(h.them){this.msgs.push({me:false,t:h.them});sfx.pop();}if(h.fn)h.fn();}}
   if(!this.done&&(this.susp>=100||this.sauna<=0)){this.susp=Math.min(100,this.susp);if(this.panel)this.panel.remove();finish(this,false,0,'Jäit kiinni!',this.sauna<=0?'Mika tuli saunasta pyyhe päässä ja näki kaiken. ”Anna se puhelin tänne.”':'Mika epäilee liikaa ja ottaa puhelimensa saunaan mukaan. Siellä se ainakin pysyy lämpimänä.');}
  },
  tapDot(x,y){for(let i=0;i<9;i++){const [dx,dy]=DOT(i);if(Math.hypot(x-dx,y-dy)<30)return this.addDot(i);}},
@@ -424,7 +471,8 @@ function Tinder(){
   sfx.click();if(this.entry.length===this.pat.length){sfx.ok();this.say='Sisällä!';this.sayT=1.2;this.setPhase('install');}},
  key(c){if(this.ph==='unlock'){const m=c.match(/^(?:Digit|Numpad)([1-9])$/);if(m)this.addDot(+m[1]-1);}
   if(this.ph==='install'&&c==='KeyH')this.hide();
-  if(this.ph==='profile'){const m=c.match(/^(?:Digit|Numpad)([1-3])$/);if(m)this.choose(+m[1]-1);}},
+  if(this.ph==='profile'){const m=c.match(/^(?:Digit|Numpad)([1-3])$/);if(m)this.choose(+m[1]-1);}
+  if(this.ph==='chat'){const m=c.match(/^(?:Digit|Numpad)([1-3])$/);if(m)this.pickPart(+m[1]-1);if(c==='Enter')this.send();if(c==='Backspace'&&this.sel.length&&!this.q.length){this.sel.pop();this.showCompose();}}},
  tap(x,y){if(this.ph==='unlock')this.tapDot(x,y);if(this.ph==='install'&&x>350&&x<610&&y>20&&y<520)this.holding=true;},
  move(x,y){if(this.ph==='unlock')this.tapDot(x,y);},
  release(){this.holding=false;},
@@ -472,10 +520,11 @@ function Tinder(){
      else if(pic.includes('huipulla')){sky(t,'#061033','#1c3570',1);ctx.fillStyle='#e9f2ff';ctx.beginPath();ctx.moveTo(378,294);ctx.lineTo(480,240);ctx.lineTo(582,294);ctx.fill();guy(480,290,{...MIKA,s:.75,mood:'happy',arms:[2.45,-2.45]});}
      else{ctx.fillStyle='#cfe0f5';ctx.fillRect(378,104,204,190);guy(440,290,{...MIKA,s:.75,mood:'happy'});ctx.fillStyle='#6b4a32';circ(530,200,26);ctx.strokeStyle='#4a3020';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(520,178);ctx.lineTo(505,140);ctx.moveTo(540,178);ctx.lineTo(556,140);ctx.stroke();ctx.fillStyle='#111';circ(522,196,3);circ(538,196,3);}
      ctx.restore();}else txt('Valitse kuva',480,200,{size:18,col:'#56628f'});
-    F(15,600);ctx.fillStyle='#dfe7ff';ctx.textAlign='left';ctx.textBaseline='top';const bio=this.picks[1]||'Esittelyteksti puuttuu';wrap(bio,200).slice(0,4).forEach((l,i)=>ctx.fillText(l,380,308+i*19));
-    if(this.picks[2]){F(14,700);ctx.fillStyle='#ffb03b';ctx.fillText(this.picks[2],380,400);}
-    if(this.ph==='match'){ctx.fillStyle='rgba(13,21,48,.85)';rr(362,32,236,476,26);const s=1+Math.sin(this.pt*8)*.08;ctx.save();ctx.translate(480,230);ctx.scale(s,s);heart(0,-50,100);ctx.restore();txt('Uusi match!',480,330,{size:34,col:'#ff4d6d'});txt('Joku tykkäsi Mikasta',480,366,{size:17,col:'#dfe7ff',w:600});
+    if(this.ph==='profile')hi(()=>{F(15);ctx.fillStyle='#dfe7ff';ctx.textAlign='left';ctx.textBaseline='top';const bio=this.picks[1]||'Esittelyteksti puuttuu';wrap(bio,200).slice(0,4).forEach((l,i)=>ctx.fillText(l,380,308+i*19));
+    if(this.picks[2]){F(14);ctx.fillStyle='#ffb03b';ctx.fillText(this.picks[2],380,400);}});
+    if(this.ph==='match'){ctx.fillStyle='rgba(13,21,48,.85)';rr(362,32,236,476,26);const s=1+Math.sin(this.pt*8)*.08;ctx.save();ctx.translate(480,230);ctx.scale(s,s);heart(0,-50,100);ctx.restore();txt('Uusi match!',480,330,{size:34,col:'#ff4d6d'});txt('Hanna tykkäsi Mikasta',480,366,{size:17,col:'#dfe7ff'});
      for(let i=0;i<10;i++){const a=i/10*6.28+this.pt;heart(480+Math.cos(a)*this.pt*90,230+Math.sin(a)*this.pt*90,18,'#ff86a0');}}}
+   if(this.ph==='chat')this.drawChat();
   }
   ctx.restore();
   // hud
@@ -511,17 +560,17 @@ function Karaoke(){
  key(c){const m={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3}[c];if(m!==undefined)this.hit(m);},
  tap(x,y){if(x>=HX&&x<HX+LW*4&&y>200)this.hit(Math.floor((x-HX)/LW));},
  draw(dt){const t=T,st=this.st;
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#160a2e');g.addColorStop(1,'#2a1240');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  bands(0,H,'#0b0420','#3d0f52',8);
   // stage
   ctx.fillStyle='#3b1f17';ctx.fillRect(0,420,540,120);ctx.fillStyle='#5a3020';ctx.fillRect(0,420,540,10);
-  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const a=Math.sin(t*.8+i*2)*60;const cg=ctx.createLinearGradient(0,0,0,430);const col=['255,90,140','90,200,255','255,200,90'][i];cg.addColorStop(0,`rgba(${col},.0)`);cg.addColorStop(1,`rgba(${col},.18)`);ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(120+i*150,0);ctx.lineTo(60+i*150+a,430);ctx.lineTo(200+i*150+a,430);ctx.fill();}ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const a=Math.sin(t*.8+i*2)*60;const col=['255,62,165','41,231,255','255,225,77'][i];ctx.fillStyle=`rgba(${col},.16)`;ctx.beginPath();ctx.moveTo(120+i*150,0);ctx.lineTo(60+i*150+a,430);ctx.lineTo(200+i*150+a,430);ctx.fill();}ctx.restore();
   // karaoke screen
   ctx.fillStyle='#0b0b14';rr(30,24,500,170,14);ctx.fillStyle='#14204a';rr(40,34,480,150,8);
   const li=clamp(Math.floor(st/LINE),0,LYR.length-1);const lp=st<0?0:clamp((st-li*LINE)/(LINE-.4),0,1);
   if(st<0){txt(st<-2?'3':st<-1?'2':st<0?'1':'',280,110,{size:70,col:'#ffb03b'});}
-  else{const line=LYR[li];F(24,800);ctx.textAlign='left';ctx.textBaseline='middle';const lines=wrap(line,440);let ci=0;const total=line.length;
+  else hi(()=>{const line=LYR[li];F(24);ctx.textAlign='left';ctx.textBaseline='middle';const lines=wrap(line,440);let ci=0;const total=line.length;
    lines.forEach((ln,k)=>{const y=lines.length>1?92+k*32:105;const w=ctx.measureText(ln).width;let x=280-w/2;for(const ch of ln+' '){const done=ci/total<lp;ctx.fillStyle=done?'#ffb03b':'#e7edff';ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width;ci++;}});
-   if(li+1<LYR.length){F(15,600);ctx.fillStyle='#7f8ab8';ctx.textAlign='center';ctx.fillText(LYR[li+1],280,165);}}
+   if(li+1<LYR.length){F(15);ctx.fillStyle='#9a86d0';ctx.textAlign='center';ctx.fillText(LYR[li+1],280,165);}});
   // singers
   const bob=Math.abs(Math.sin(st*Math.PI/BEAT))*6;
   guy(170,450-bob,{...RISTO,mood:this.jT>0&&this.judge==='Ohi'?'wow':'sing',mic:true,arms:[.2,2.25]});
@@ -569,7 +618,7 @@ function Jorma(){
  return{r:0,ph:'ask',pt:0,hl:8,kl:8,dh:8,dk:8,opt:null,mult:1,zone:.5,mk:0,parts:[],rSay:'',hSay:'',kSay:'',mSay:'',gain:[0,0],
  enter(){this.ask();},
  ask(){this.ph='ask';this.pt=0;this.rSay=this.hSay=this.kSay=this.mSay='';const R_=ROUNDS[this.r];if(R_.who==='h')this.hSay=R_.q;else this.kSay=R_.q;this.opts=shuffle(R_.o);
-  this.panel=el(`<p class="acc" style="margin:0 0 6px;font:700 15px 'Baloo 2'">Kierros ${this.r+1}/5 · Riston vuoro</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${this.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div>`,'panel','left:20px;top:408px;width:920px;padding:10px 12px');
+  this.panel=el(`<p class="acc" style="margin:0 0 6px;font:11px 'Press Start 2P'">Kierros ${this.r+1}/5 · Riston vuoro</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${this.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div>`,'panel','left:20px;top:408px;width:920px;padding:10px 12px');
   on(this.panel,'.opt',b=>this.choose(+b.dataset.i));},
  choose(i){if(this.ph!=='ask')return;this.opt=this.opts[i];if(this.panel){this.panel.remove();this.panel=null;}this.hSay=this.kSay='';this.rSay=this.opt.t;
   if(this.opt.c){this.mult=1;this.apply();}else{this.ph='time';this.pt=0;this.zone=R(.3,.7);this.zw=.2-this.r*.02;this.spd=1.1+this.r*.25;}},
@@ -601,7 +650,7 @@ function Jorma(){
   // neon
   ctx.save();ctx.shadowColor='#ff4fa3';ctx.shadowBlur=22+Math.sin(t*3)*6;txt('KAUNIS JORMA',480,60,{size:52,col:Math.sin(t*7)>-.95?'#ffd1ea':'#6d3550'});ctx.shadowColor='#42f5d4';ctx.shadowBlur=14;txt('baari · karaoke · glögi',480,104,{size:20,col:'#b6fff0',w:700});ctx.restore();
   // lamps
-  for(const x of[300,660]){ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,140);ctx.stroke();ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(x-22,160);ctx.lineTo(x+22,160);ctx.lineTo(x+12,140);ctx.lineTo(x-12,140);ctx.fill();const lg=ctx.createRadialGradient(x,170,5,x,170,180);lg.addColorStop(0,'rgba(255,190,100,.35)');lg.addColorStop(1,'rgba(255,190,100,0)');ctx.fillStyle=lg;ctx.fillRect(x-180,160,360,260);}
+  for(const x of[300,660]){ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,140);ctx.stroke();ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(x-22,160);ctx.lineTo(x+22,160);ctx.lineTo(x+12,140);ctx.lineTo(x-12,140);ctx.fill();for(const r_ of[170,120,70]){ctx.fillStyle='rgba(255,190,100,.08)';circ(x,170,r_);}}
   // characters
   const hm=this.ph==='react'&&this.reacted?(this.gain[0]>=15?'laugh':this.gain[0]>0?'happy':'flat'):'happy';
   const km=this.ph==='react'&&this.reacted?(this.gain[1]>=15?'laugh':this.gain[1]>0?'happy':'flat'):'happy';
@@ -632,8 +681,8 @@ function Jorma(){
 /* ---------- ending ---------- */
 function Ending(){return{
  enter(){const n=totalStars();const d=el(`<h2>Päivä on pulkassa</h2><p style="font-size:17px">Mika nousi sohvalta, selvisi Kaunispäältä, sai Tinder-profiilin, lauloi karaokea ja nauratti koko pöydän. Kotimatkalla revontulet loimuavat, ja Mika sanoo: ”Huomenna mennään uudestaan. Ehkä vähän myöhemmin.”</p><p class="big" style="margin:10px 0">${n} / 15 ★</p><p class="dim">${n===15?'Täydellinen päivä. Lappi kiittää.':'Kaikki tähdet saa pelaamalla vaiheita uudelleen kartalta.'}</p><div class="row" style="margin-top:14px"><button class="btn" data-a="map">Kartalle</button></div>`,'panel','left:40px;top:40px;width:520px');on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=()=>go(MapScene());sfx.win();},
- draw(dt){sky(T,'#050d26','#1b3570',1.4);hills(420,160,'#22386e',4);hills(470,80,'#2f4c8d',1);ctx.fillStyle='#e9f2ff';ctx.fillRect(0,480,W,60);
-  for(let i=0;i<4;i++)pine(600+i*95,500,1);
+ draw(dt){sky(T,'#0b0630','#4a1466',1.4);sun(760,400,140);hills(420,160,'#3a1d6e',4);hills(470,80,'#26125a',1);grid(480);
+  for(let i=0;i<4;i++)pine(600+i*95,500,1,'#0f3b3a');
   guy(700,486,{...MIKA,mood:'laugh',arms:[2.45,-.3]});guy(790,486,{...RISTO,mood:'laugh',arms:[.3,-2.45]});snowfall(dt,T);}
 }}
 
