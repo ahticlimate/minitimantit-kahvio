@@ -227,10 +227,13 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(sce
 const CH=[
  {id:'sohva',time:'08.30',name:'Sohvalta rinteeseen',place:'Mökki, kaamosaamu',make:()=>Sohva(),
   story:'Kello on 08.30 ja ulkona on yhä pimeää – kaamos. Hissit aukeavat kymmeneltä, mutta Mika on uponnut mökin sohvaan peiton ja sipsipussin kanssa.',
-  howto:'Hoputa Mikaa <b>välilyönnillä</b> tai napauttamalla. Kiusaukset imevät motivaatiota: poista ne <b>A, S, D</b> -näppäimillä tai napauttamalla. Täytä mittari ennen kuin aika loppuu.'},
- {id:'hiihto',time:'11.00',name:'Hiihto −32 °C:ssa',place:'Kaunispään rinne',make:()=>Hiihto(),
+  howto:'Mikan päähän pulpahtaa kiusauksia (Seuraava jakso, sipsit…). Niin kauan kuin yksikin on näkyvissä, Mika <b>ei kuuntele</b>. Poista ajatukset napauttamalla niitä (tai <b>A, S, D</b>) ja hoputa sitten <b>HOPUTA!</b>-napilla tai välilyönnillä, kunnes motivaatio on täynnä.'},
+ {id:'hiihto',time:'11.00',name:'Laskettelu −32 °C:ssa',place:'Kaunispään rinne',make:()=>Hiihto(),
   story:'Kaunispään huipulla mittari näyttää −32 °C. Viikset jäätyvät jo hississä. Tavoite: alas asti ennen kuin nenänpää jäätyy.',
-  howto:'Ohjaa <b>nuolilla</b> tai <b>A / D</b>, tai pidä sormea ruudun vasemmalla tai oikealla puolella. Väistä kuusia, kiviä ja poroja. <b>Kuuma mehu</b> lämmittää.'},
+  howto:'Ohjaa <b>nuolilla</b> tai <b>A / D</b>, tai pidä sormea ruudun vasemmalla tai oikealla puolella. Väistä kuusia, kiviä ja poroja. Pakkanen vie lämpöä koko ajan – <b>kerää kuumia mehuja</b>, niitä on rinteessä runsaasti.'},
+ {id:'maasto',time:'13.30',name:'Maastohiihto Kiilopäälle',place:'Kiilopään latu',make:()=>Maasto(),
+  story:'Lounaan jälkeen ladulle. Kiilopään laavulle on 5 km, ja samaan aikaan lähtee Pertti, 78 v, joka ohittaa kaikki joka päivä.',
+  howto:'Potki <b>vuorotellen</b>: VASEN, OIKEA (nuolet tai A / D, tai napit ruudun kulmissa). Sama puoli kahdesti = horjahdus. Jokainen potku kuluttaa <b>puhtia</b> – liu\'u alamäet ilman potkuja, niin puhti palautuu. Ehdi laavulle ennen Perttiä.'},
  {id:'tinder',time:'16.00',name:'Tinder Mikan puhelimeen',place:'Mökin sauna',make:()=>Tinder(),
   story:'Mika lähti saunaan ja jätti puhelimensa pöydälle. Risto saa ajatuksen: jos Mika ei itse ehdi, kaveri auttaa.',
   howto:'1) Toista Mikan avauskuvio napauttamalla pisteitä (tai 1–9). 2) <b>Pidä pohjassa</b> välilyöntiä tai sormea puhelimella. Kun saunan ovi narahtaa, <b>piilota puhelin (H)</b>. 3) Tee Mikalle profiili. 4) Match vastaa – kokoa Mikan nimissä <b>iskevä vastaus</b> palasista. Kaikki ennen kuin Mika tulee saunasta.'},
@@ -241,7 +244,7 @@ const CH=[
   story:'Kaunis Jormassa Mika on saanut seuraa: Hanna ja Kaisa istuvat samaan pöytään. Mika jännittää niin, että glögi tärisee. Risto ryhtyy siipimieheksi.',
   howto:'Valitse repliikki (<b>1–3</b>), sitten ajoita se: paina <b>välilyöntiä</b> tai napauta, kun osoitin on vihreällä. Molemmat pitää saada nauramaan.'},
 ];
-const unlocked=i=>i===0||(save.stars[CH[i-1].id]||0)>0;
+const unlocked=i=>i===0||(save.stars[CH[i-1].id]||0)>0||(save.stars[CH[i].id]||0)>0;
 const totalStars=()=>CH.reduce((s,c)=>s+(save.stars[c.id]||0),0);
 
 /* ---------- title ---------- */
@@ -259,7 +262,7 @@ function MapScene(){return{wide:true,
  enter(){
   const all=CH.every(c=>save.stars[c.id]);
   const rows=CH.map((c,i)=>`<button class="ch" data-i="${i}" ${unlocked(i)?'':'disabled'}><span class="t">${c.time}</span><span><span class="n">${esc(c.name)}</span><br><span class="pl">${esc(c.place)}</span></span>${unlocked(i)?starsHTML(save.stars[c.id]||0):'<span class="pl">lukittu</span>'}</button>`).join('');
-  const d=el(`<h2>Päivä Saariselällä</h2><p class="dim">Tähtiä ${totalStars()} / 15${all?' · <span class="acc">Seikkailu läpäisty!</span>':''}</p><div class="chs" style="margin-top:10px">${rows}</div>`,'panel','right:24px;top:24px;width:470px;padding:18px 20px');
+  const d=el(`<h2>Päivä Saariselällä</h2><p class="dim">Tähtiä ${totalStars()} / ${CH.length*3}${all?' · <span class="acc">Seikkailu läpäisty!</span>':''}</p><div class="chs" style="margin-top:10px">${rows}</div>`,'panel','right:24px;top:24px;width:470px;padding:18px 20px');
   on(d,'.ch',b=>{const i=+b.dataset.i;if(unlocked(i))go(Intro(CH[i]))});
   const t=el(`<button class="btn small ghost">Alkuun</button>`,'','position:absolute;left:16px;top:14px');on(t,'button',()=>go(Title()));
   const next=CH.findIndex((c,i)=>unlocked(i)&&!save.stars[c.id]);
@@ -296,24 +299,24 @@ function finish(sc,win,stars,title,text){
    ====================================================== */
 function Sohva(){
  const TEMPT=[['Seuraava jakso alkaa 5 s','Ei kai sitä voi kesken jättää?'],['Sipsipussissa on vielä puolet','Ei niitä voi tähän jättää.'],['Ulkona on −32 °C','Kolkyt kaks astetta, Risto. Kolkyt kaks.'],['Sohva on just sopivan lämmin','Tää sohva rakastaa mua.'],['Yhdet päiväunet?','Kymmenen minuuttia vaan...'],['Tulospalvelu päivittyi','Hetki, pitää kattoo tulokset.'],['Kahvi on vielä keittämättä','Ilman kahvia en liiku.'],['Monot on märät eilisestä','Märillä monoilla ei hiihdetä.'],['Peitto on niin pehmeä','Peitto sanoo et jää.']];
- const SLOTS=[{x:24,y:96,k:'KeyA',l:'A'},{x:340,y:78,k:'KeyS',l:'S'},{x:656,y:96,k:'KeyD',l:'D'}];
+ const SLOTS=[{x:30,y:96,k:'KeyA',l:'A'},{x:340,y:80,k:'KeyS',l:'S'},{x:650,y:96,k:'KeyD',l:'D'}];
  const PUSH=['Ylös siitä!','Rinne odottaa!','Lunta on puoli metriä!','Hissit aukes jo!','Mä kannan sun sukset!','Huipulla on revontulet!','Glögi odottaa huipulla!'];
- return{t:0,mot:30,time:60,cards:[null,null,null],next:1.2,mSay:'Viel yks jakso...',mT:3,rSay:'',rT:0,pushT:0,fx:[],
+ return{t:0,mot:20,time:60,cards:[null,null,null],next:2,blockT:0,mSay:'Viel yks jakso...',mT:3,rSay:'',rT:0,pushT:0,fx:[],
  enter(){const d=el('<button class="hop">HOPUTA!</button>');d.querySelector('button').addEventListener('pointerdown',e=>{e.preventDefault();ac();if(!this.done)this.push();});},
  update(dt){this.t+=dt;this.time-=dt;const n=this.cards.filter(Boolean).length;
-  if(this.mot<100)this.mot=Math.max(0,this.mot-(1.2+n*1.2)*dt);
-  this.next-=dt;if(this.next<=0){const free=this.cards.map((c,i)=>c?-1:i).filter(i=>i>=0);if(free.length>(this.t<12?2:0)){const i=pick(free);const used=this.cards.filter(Boolean).map(c=>c.d);const d=pick(TEMPT.filter(x=>!used.includes(x)));this.cards[i]={d,life:0};sfx.buzz();}this.next=R(2.2,3.6)-Math.min(.6,this.t*.012);}
-  this.cards.forEach((c,i)=>{if(!c)return;c.life+=dt;if(c.life>8){this.cards[i]=null;this.mot=Math.max(0,this.mot-3);this.mSay=c.d[1];this.mT=2.5;sfx.bad();}});
-  this.mT-=dt;this.rT-=dt;this.pushT-=dt;
+  if(this.mot<100)this.mot=Math.max(0,this.mot-(1+n*1.5)*dt);
+  this.next-=dt;if(this.next<=0){const free=this.cards.map((c,i)=>c?-1:i).filter(i=>i>=0);if(free.length){const i=pick(free);const used=this.cards.filter(Boolean).map(c=>c.d);const d=pick(TEMPT.filter(x=>!used.includes(x)));this.cards[i]={d,life:0};sfx.buzz();this.mSay=d[1];this.mT=2;}this.next=R(2.4,3.6)-Math.min(.8,this.t*.02);}
+  this.cards.forEach(c=>{if(c)c.life+=dt;});
+  this.mT-=dt;this.blockT-=dt;this.rT-=dt;this.pushT-=dt;
   this.fx=this.fx.filter(f=>(f.t+=dt)<.8);
-  if(this.mot>=100){const s=this.t<12?3:this.t<22?2:1;this.mSay='No okei! Missä mun pipo on?';this.mT=9;finish(this,true,s,'Mika on jaloillaan!',`Mika nousi sohvalta ${this.t.toFixed(1)} sekunnissa. Peitto jäi kaipaamaan.`);}
+  if(this.mot>=100){const s=this.t<20?3:this.t<32?2:1;this.mSay='No okei! Missä mun pipo on?';this.mT=9;finish(this,true,s,'Mika on jaloillaan!',`Mika nousi sohvalta ${this.t.toFixed(1)} sekunnissa. Peitto jäi kaipaamaan.`);}
   else if(this.time<=0){this.mSay='Zzz...';this.mT=9;finish(this,false,0,'Mika nukahti',`Sohva voitti tällä kertaa. Mikan motivaatio jäi ${Math.round(this.mot)} prosenttiin.`);}
  },
- push(){this.mot=Math.min(100,this.mot+8);this.pushT=.15;sfx.click();if(this.rT<=0&&Math.random()<.35){this.rSay=pick(PUSH);this.rT=1.6;}
+ push(){const c=this.cards.find(Boolean);if(c){this.blockT=.6;this.mSay='Mut ku... '+c.d[0].toLowerCase()+'.';this.mT=1.4;sfx.buzz();return;}this.mot=Math.min(100,this.mot+7);this.pushT=.15;sfx.click();if(this.rT<=0&&Math.random()<.35){this.rSay=pick(PUSH);this.rT=1.6;}
   if(this.mT<=0&&Math.random()<.18){this.mSay=this.mot<40?pick(['Viis minuuttia vielä...','Mmmh...','Älä huuda, on aamu.']):this.mot<75?pick(['Okei okei, mä istun jo.','Onks siel oikeesti kylmä?']):pick(['Missä mun lapaset on?','No tullaan tullaan!']);this.mT=1.8;}},
- kill(i){const c=this.cards[i];if(!c)return;this.cards[i]=null;sfx.pop();const s=SLOTS[i];this.fx.push({x:s.x+140,y:s.y+32,t:0});this.mot=Math.min(100,this.mot+4);},
+ kill(i){const c=this.cards[i];if(!c)return;this.cards[i]=null;sfx.pop();const s=SLOTS[i];this.fx.push({x:s.x+140,y:s.y+32,t:0});if(!this.cards.some(Boolean)){this.rSay='Nyt kuuntelee!';this.rT=1.2;}},
  key(c){if(c==='Space'||c==='Enter')this.push();SLOTS.forEach((s,i)=>{if(s.k===c)this.kill(i)});},
- tap(x,y){for(let i=0;i<3;i++){const s=SLOTS[i];if(this.cards[i]&&x>s.x&&x<s.x+280&&y>s.y&&y<s.y+70){this.kill(i);return}}this.push();},
+ tap(x,y){let best=-1,bd=1e9;for(let i=0;i<3;i++){const s=SLOTS[i];if(!this.cards[i])continue;const dx=Math.max(0,Math.abs(x-(s.x+140))-140),dy=Math.max(0,Math.abs(y-(s.y+38))-38);const d=Math.hypot(dx,dy);if(d<60&&d<bd){bd=d;best=i;}}if(best>=0)this.kill(best);},
  draw(dt){const t=T;
   // cabin wall
   ctx.fillStyle='#5a3721';ctx.fillRect(0,0,W,H);for(let y=0;y<470;y+=34){ctx.fillStyle=y%68?'#6b4229':'#623c25';rr(-10,y+2,W+20,31,15);}
@@ -342,14 +345,15 @@ function Sohva(){
   if(this.mT>0){const p=st===0?[260,345]:st===1?[300,270]:[600,318];bubble(p[0],p[1],this.mSay);}
   if(this.rT>0)bubble(700,330,this.rSay,{bg:'#ffe3a1'});
   // cards
-  this.cards.forEach((c,i)=>{if(!c)return;const s=SLOTS[i];const sc=Math.min(1,c.life*6);const warn=c.life>5.2&&Math.sin(c.life*20)>0;
-   ctx.save();ctx.translate(s.x+140,s.y+35);ctx.scale(sc,sc);ctx.rotate((i-1)*.03);
-   ctx.fillStyle=warn?'#ff5d5d':'#fff6d6';rr(-140,-35,280,70,14);ctx.fillStyle='#ff8a3d';rr(-132,-24,40,48,10);txt(s.l,-112,1,{size:26,col:'#1d0e02'});
+  this.cards.forEach((c,i)=>{if(!c)return;const s=SLOTS[i];const sc=Math.min(1,c.life*6);const wob=Math.sin(T*6+i)*2;
+   ctx.fillStyle='#ffffff';const m=this.mot<40?[260,330]:this.mot<78?[300,280]:[600,300];for(let k=1;k<=3;k++){const f=k/4;circ(s.x+140+(m[0]-s.x-140)*f,s.y+75+(m[1]-s.y-75)*f,10-k*2);}
+   ctx.save();ctx.translate(s.x+140,s.y+38+wob);ctx.scale(sc,sc);ctx.rotate((i-1)*.03);
+   ctx.fillStyle='#ffffff';rr(-140,-38,280,76,14);ctx.fillStyle='#ff8a3d';rr(-132,-24,40,48,10);txt(s.l,-112,1,{size:26,col:'#1d0e02'});
    hi(()=>{F(17);ctx.fillStyle='#1d1430';ctx.textAlign='left';ctx.textBaseline='middle';const ls=wrap(c.d[0],180);ls.forEach((l,j)=>ctx.fillText(l,-82,(j-(ls.length-1)/2)*20));});
-   ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-82,26,170,4);ctx.fillStyle='#e0393e';ctx.fillRect(-82,26,170*(1-c.life/8),4);ctx.restore();});
+   ctx.restore();});
   for(const f of this.fx){ctx.globalAlpha=1-f.t/.8;txt('POIS!',f.x,f.y-f.t*40,{size:26,col:'#6dfcc0',stroke:'#0b2b22',sw:5});ctx.globalAlpha=1;}
   // hud
-  bar(24,24,560,30,this.mot/100,this.mot<40?'#ff6b6b':this.mot<78?'#ffb03b':'#6dfcc0',`Mikan motivaatio ${Math.round(this.mot)} %`);
+  bar(24,24,560,30,this.mot/100,this.mot<40?'#ff6b6b':this.mot<78?'#ffb03b':'#6dfcc0',this.blockT>0?'MIKA EI KUUNTELE – poista ajatukset!':this.cards.some(Boolean)?`Motivaatio ${Math.round(this.mot)} % · poista ajatukset ensin`:`Mikan motivaatio ${Math.round(this.mot)} %`);
   txt(`${Math.max(0,Math.ceil(this.time))} s`,640,40,{size:28,col:this.time<10?'#ff7a7a':'#fff',stroke:'rgba(0,0,0,.6)',sw:5});
  }}}
 
@@ -359,7 +363,7 @@ function Sohva(){
 function Hiihto(){
  const PY=250;
  const MIKAL=['Mun viikset jäätyi!','Nenä ei tunnu enää!','Miks me ei jääty sohvalle?','Kolkyt kaks astetta!','Tää on ihanaa. Ja kauheeta.','Poro tuijottaa mua.'];
- return{t:0,x:480,vx:0,warm:100,dist:0,goal:1800,speed:250,objs:[],sO:.4,sP:2.2,crashes:0,stun:0,mx:420,trail:[],say:'Huipulta alas!',sayT:2,pl:false,pr:false,gust:6,gustT:0,gustDir:0,pops:[],scroll:0,
+ return{t:0,x:480,vx:0,warm:100,dist:0,goal:1800,speed:250,objs:[],sO:.4,sP:1,crashes:0,stun:0,mx:420,trail:[],say:'Huipulta alas!',sayT:2,pl:false,pr:false,gust:6,gustT:0,gustDir:0,pops:[],scroll:0,
  spawn(){const r=Math.random();let o;
   if(r<.45)o={k:'tree',r:24};else if(r<.7)o={k:'rock',r:17};else if(r<.85)o={k:'poro',r:24,vx:pick([-1,1])*R(50,110)};else o={k:'mound',r:20};
   o.x=R(60,900);o.y=H+40;this.objs.push(o);},
@@ -371,12 +375,12 @@ function Hiihto(){
   this.vx*=Math.pow(.03,dt);this.x=clamp(this.x+this.vx*dt,50,910);
   this.stun-=dt;const target=this.stun>0?80:Math.min(430,250+this.t*4);this.speed+=(target-this.speed)*Math.min(1,dt*3);
   const dy=this.speed*dt;this.scroll+=dy;this.dist+=dy/7;
-  this.warm-=(2.4+this.speed/260)*dt;
+  this.warm-=(1.6+this.speed/400)*dt;
   this.sO-=dt;if(this.sO<=0){this.spawn();this.sO=R(.28,.6)*Math.max(.55,1-this.t*.008);}
-  this.sP-=dt;if(this.sP<=0){this.objs.push({k:'mehu',r:18,x:R(80,880),y:H+40});this.sP=R(2.4,3.8);}
+  this.sP-=dt;if(this.sP<=0){this.objs.push({k:'mehu',r:18,x:R(80,880),y:H+40});this.sP=R(1.1,1.9);}
   for(const o of this.objs){o.y-=dy;if(o.vx){o.x+=o.vx*dt;if(o.x<40||o.x>920)o.vx*=-1;}
    if(!o.hit&&Math.hypot(o.x-this.x,o.y-(PY-14))<o.r+15){o.hit=true;
-    if(o.k==='mehu'){this.warm=Math.min(100,this.warm+24);sfx.ok();this.pops.push({x:o.x,y:o.y,t:0,s:'+lämpö'});}
+    if(o.k==='mehu'){this.warm=Math.min(100,this.warm+30);sfx.ok();this.pops.push({x:o.x,y:o.y,t:0,s:'+lämpö'});}
     else{this.crashes++;this.warm-=11;this.stun=.9;this.vx=(this.x<o.x?-1:1)*300;sfx.bad();this.pops.push({x:this.x,y:PY-60,t:0,s:o.k==='poro'?'Poro!':'Kops!'});this.say=pick(['Auts!','Sattuuko?','Kuusi tuli vastaan!','Ootko kunnossa?']);this.sayT=1.5;}}}
   this.objs=this.objs.filter(o=>o.y>-60&&!(o.hit&&o.k==='mehu'));
   this.trail.push({x:this.x,y:PY});for(const p of this.trail)p.y-=dy;this.trail=this.trail.filter(p=>p.y>-10);
@@ -411,6 +415,74 @@ function Hiihto(){
   bar(24,H-46,300,26,this.warm/100,this.warm<30?'#ff6b6b':'#ff9a3d',`Lämpö ${Math.round(this.warm)} %`);
   bar(W-344,H-46,320,26,this.dist/this.goal,'#3d7bff',`${Math.round(this.dist)} / ${this.goal} m`);
   txt('−32 °C',W/2,H-33,{size:30,col:'#1b3a8a',stroke:'#fff',sw:6});
+ }}}
+
+/* ======================================================
+   2b. MAASTOHIIHTO
+   ====================================================== */
+function Maasto(){
+ const GOAL=520,SC=8,CX=380,BASE=360;
+ const h=x=>8*Math.sin(x/45)+3*Math.sin(x/19+1),sl=x=>h(x+.5)-h(x-.5);
+ const MIKAL=['Pertti ohittaa meidät taas!','Haarakäyntiä, haarakäyntiä!','Mun sauvat on jäässä.','Laavulla on makkaraa?','Hiihdetään vuorotellen, ei se oo kilpailu. Vai onks?'];
+ function side(x,y,ang,sw,o,tuck){ctx.save();ctx.translate(x,y);ctx.rotate(ang);const s=o.s||.8;ctx.scale(s,s);
+  const hip=tuck?-30:-44;
+  ctx.fillStyle=o.ski||'#880000';ctx.fillRect(-40+sw*10,-4,74,5);ctx.fillRect(-40-sw*10,-1,74,5);
+  ctx.strokeStyle=o.pants||'#333333';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,hip);ctx.lineTo(sw*14,-4);ctx.moveTo(0,hip);ctx.lineTo(-sw*14,-4);ctx.stroke();
+  const sx=tuck?18:12,sy=tuck?-58:-80;
+  ctx.strokeStyle=o.jacket;ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(0,hip);ctx.lineTo(sx,sy);ctx.stroke();
+  ctx.strokeStyle='#bbbbbb';ctx.lineWidth=3;const hx=sx+(tuck?14:16+sw*12),hy=sy+(tuck?14:22);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx-(tuck?44:28+sw*14),0);ctx.stroke();
+  ctx.strokeStyle=o.jacket;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy);ctx.stroke();
+  ctx.fillStyle=o.skin||'#ff7777';circ(sx+6,sy-14,11);
+  if(o.beard){ctx.fillStyle=o.beard;ctx.beginPath();ctx.arc(sx+8,sy-11,9,-.3,2.2);ctx.fill();}
+  ctx.fillStyle='#000';circ(sx+11,sy-16,1.8);
+  if(o.glasses){ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx+11,sy-16,4,0,7);ctx.stroke();}
+  ctx.fillStyle=o.hat;ctx.beginPath();ctx.arc(sx+5,sy-18,12,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';circ(sx+3,sy-32,5);
+  ctx.restore();}
+ const PERTTI={hat:'#880000',jacket:'#777777',beard:'#ffffff',pants:'#333333',ski:'#eeee77'};
+ return{wide:true,t:0,x:0,v:0,last:null,lastT:-9,puhti:100,px:0,sw:0,ph:1,say:'Kiilopään laavulle! Pertti, 78 v, lähti samaan aikaan.',sayT:3,pSay:'',pT:0,pops:[],
+ enter(){const d=el('<button class="hop" data-s="L">VASEN</button><button class="hop" data-s="R" style="left:736px">OIKEA</button>');
+  d.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ac();this.kick(b.dataset.s);}));},
+ kick(s){if(this.done)return;
+  if(s===this.last){this.v*=.55;this.last=null;sfx.bad();this.pops.push({t:0,s:'Horjahdus!'});this.say=pick(['Vuorotellen, Risto!','Sukset ristiin!','Vasen, oikea, vasen...']);this.sayT=1.3;return;}
+  const gap=this.t-this.lastT;this.last=s;this.lastT=this.t;
+  let b=1.15*(1-clamp(sl(this.x),0,.25));if(gap<.2)b*=.4;if(this.puhti<10)b*=.3;
+  this.v+=b;this.puhti=Math.max(0,this.puhti-3.2);this.ph=s==='L'?1:-1;tone(s==='L'?330:392,.05,'square',.03);},
+ key(c){if(c==='ArrowLeft'||c==='KeyA')this.kick('L');if(c==='ArrowRight'||c==='KeyD')this.kick('R');},
+ tap(x){this.kick(x<W/2?'L':'R');},
+ update(dt){this.t+=dt;const s=sl(this.x);
+  this.v=Math.max(0,this.v+(-s*9.8*(s>0?.35:.6)-.3-.15*this.v)*dt);this.x+=this.v*dt;
+  const idle=this.t-this.lastT>.7;this.puhti=Math.min(100,this.puhti+(idle?9:1.5)*dt);
+  this.sw+=((idle?0:this.ph)-this.sw)*Math.min(1,dt*10);
+  const pv=clamp(8.5-sl(this.px)*12,5.5,11.5);this.px+=pv*dt;
+  this.sayT-=dt;this.pT-=dt;if(this.sayT<=0&&Math.random()<dt*.2){this.say=pick(MIKAL);this.sayT=2.2;}
+  if(this.pT<=0&&Math.abs(this.px-this.x)<6&&Math.random()<dt*.6){this.pSay=pick(['Päivää pojat!','Latu on hyvässä kunnossa!','Vasen, oikea – ei se oo vaikeeta.','Kahvit laavulla!']);this.pT=2;}
+  if(this.puhti<10&&this.sayT<=0){this.say='Puhti loppu! Liu\'u alamäessä, niin palautuu.';this.sayT=2.5;}
+  this.pops=this.pops.filter(p=>(p.t+=dt)<.9);
+  if(this.x>=GOAL){const ahead=(GOAL-this.px)/8.5;const st=ahead>6?3:ahead>2.5?2:1;finish(this,true,st,'Laavulla ennen Perttiä!',`Ehdit Kiilopään laavulle ${ahead.toFixed(1)} sekuntia ennen Perttiä. Pertti kättelee ja tarjoaa termarikahvit. Mika saapuu perässä ja kysyy, missä makkarat on.`);}
+  else if(this.px>=GOAL){finish(this,false,0,'Pertti ehti ensin',`Pertti, 78 v, on jo laavulla keittämässä kahvia, kun teillä on ${Math.round((GOAL-this.x)/GOAL*50)/10} km jäljellä. Vasen, oikea – vuorotellen ja tasaisesti.`);}
+ },
+ draw(dt){const t=T,cx=this.x,y0=h(cx);const sy=wx=>BASE-(h(wx)-y0)*SC,sx=wx=>CX+(wx-cx)*SC;
+  bands(0,320,'#000099','#cc44cc',5);
+  ctx.fillStyle='#cc44cc';ctx.beginPath();ctx.moveTo(-OX,330);for(let x=-OX;x<=W+OX+12;x+=12){const w=x+cx*1.2;ctx.lineTo(x,230-40*Math.sin(w*.005)-22*Math.sin(w*.013+1));}ctx.lineTo(W+OX+12,330);ctx.fill();
+  ctx.fillStyle='#aaffee';ctx.beginPath();ctx.moveTo(-OX,H);for(let x=-OX;x<=W+OX+8;x+=8)ctx.lineTo(x,sy(cx+(x-CX)/SC)-30);ctx.lineTo(W+OX+8,H);ctx.fill();
+  for(let wx=Math.floor((cx-(CX+OX)/SC)/13)*13;wx<cx+(W+OX)/SC;wx+=13){const x=sx(wx);pine(x,sy(wx)-28-(wx%3)*4,.9+((wx/13)%2)*.3,'#005522');}
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-OX,H);for(let x=-OX;x<=W+OX+8;x+=8)ctx.lineTo(x,sy(cx+(x-CX)/SC));ctx.lineTo(W+OX+8,H);ctx.fill();
+  ctx.strokeStyle='#bbbbbb';ctx.lineWidth=3;for(const off of[6,12]){ctx.beginPath();for(let x=-OX;x<=W+OX+8;x+=8){const yy=sy(cx+(x-CX)/SC)+off;x===-OX?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}ctx.stroke();}
+  for(let km=1;km<=4;km++){const wx=GOAL*km/5;const x=sx(wx);if(x>-OX-40&&x<W+OX+40){ctx.fillStyle='#664400';ctx.fillRect(x-3,sy(wx)-60,6,60);ctx.fillStyle='#eeee77';ctx.fillRect(x-24,sy(wx)-80,48,24);txt(`${km} km`,x,sy(wx)-68,{size:15,col:'#000'});}}
+  {const x=sx(GOAL),y=sy(GOAL);if(x<W+OX+200){ctx.fillStyle='#664400';ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+70,y-90);ctx.lineTo(x+90,y-90);ctx.lineTo(x+90,y);ctx.fill();ctx.fillStyle='#880000';for(let i=0;i<3;i++){ctx.fillStyle=i%2?'#ff7777':'#eeee77';ctx.beginPath();ctx.moveTo(x-40+i*6,y);ctx.lineTo(x-34+i*6,y-26-Math.sin(t*12+i)*6);ctx.lineTo(x-28+i*6,y);ctx.fill();}txt('LAAVU',x+40,y-110,{size:18,col:'#eeee77',stroke:'#000',sw:4});}}
+  const ang=wx=>-Math.atan(sl(wx)*SC/SC);
+  const glide=this.t-this.lastT>.7&&sl(this.x)<-.05;
+  const ppx=sx(this.px);if(ppx>-OX-60&&ppx<W+OX+60){side(ppx,sy(this.px),ang(this.px),Math.sin(t*6),PERTTI);txt('Pertti 78 v',ppx+10,sy(this.px)-100,{size:14,col:'#fff',stroke:'#000',sw:4});if(this.pT>0)bubble(ppx+10,sy(this.px)-108,this.pSay,{size:15,maxW:170});}
+  else{const right=ppx>CX;txt(right?`Pertti ${Math.round((this.px-this.x)*10)} m edellä ▶`:`◀ Pertti ${Math.round((this.x-this.px)*10)} m takana`,right?W-120:120,140,{size:18,col:'#fff',stroke:'#000',sw:4});}
+  const mxw=this.x-5;side(sx(mxw),sy(mxw),ang(mxw),-this.sw,{...MIKA,ski:'#0088ff'},glide);
+  side(CX,BASE,ang(cx),this.sw,{...RISTO,ski:'#eeee77'},glide);
+  if(this.sayT>0)bubble(sx(mxw)+10,sy(mxw)-100,this.say,{size:15,maxW:200});
+  for(const p of this.pops){ctx.globalAlpha=1-p.t/.9;txt(p.s,CX,BASE-130-p.t*40,{size:24,col:'#ff7777',stroke:'#000',sw:5});ctx.globalAlpha=1;}
+  bar(24,20,300,24,this.puhti/100,this.puhti<20?'#ff7777':'#aaff66',`Puhti ${Math.round(this.puhti)} %`);
+  bar(340,20,280,24,this.x/GOAL,'#0088ff',`${(this.x/GOAL*5).toFixed(1)} / 5,0 km`);
+  ctx.fillStyle='#880000';ctx.fillRect(340+280*clamp(this.px/GOAL,0,1)-3,12,6,40);
+  txt('Pertti',340+280*clamp(this.px/GOAL,0,1),62,{size:13,col:'#fff',stroke:'#000',sw:3});
+  txt(`${(this.v*3.6).toFixed(0)} km/h`,24,64,{align:'left',size:18,col:'#fff',stroke:'#000',sw:4});
  }}}
 
 /* ======================================================
@@ -701,7 +773,7 @@ function Jorma(){
 
 /* ---------- ending ---------- */
 function Ending(){return{wide:true,
- enter(){const n=totalStars();const d=el(`<h2>Päivä on pulkassa</h2><p style="font-size:17px">Mika nousi sohvalta, selvisi Kaunispäältä, sai Tinder-profiilin, lauloi karaokea ja nauratti koko pöydän. Kotimatkalla revontulet loimuavat, ja Mika sanoo: ”Huomenna mennään uudestaan. Ehkä vähän myöhemmin.”</p><p class="big" style="margin:10px 0">${n} / 15 ★</p><p class="dim">${n===15?'Täydellinen päivä. Lappi kiittää.':'Kaikki tähdet saa pelaamalla vaiheita uudelleen kartalta.'}</p><div class="row" style="margin-top:14px"><button class="btn" data-a="map">Kartalle</button></div>`,'panel','left:40px;top:40px;width:520px');on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=()=>go(MapScene());sfx.win();},
+ enter(){const n=totalStars();const d=el(`<h2>Päivä on pulkassa</h2><p style="font-size:17px">Mika nousi sohvalta, selvisi Kaunispäältä, hiihti Kiilopäälle (melkein Perttiä nopeammin), sai Tinder-profiilin, lauloi karaokea ja nauratti koko pöydän. Kotimatkalla revontulet loimuavat, ja Mika sanoo: ”Huomenna mennään uudestaan. Ehkä vähän myöhemmin.”</p><p class="big" style="margin:10px 0">${n} / ${CH.length*3} ★</p><p class="dim">${n===CH.length*3?'Täydellinen päivä. Lappi kiittää.':'Kaikki tähdet saa pelaamalla vaiheita uudelleen kartalta.'}</p><div class="row" style="margin-top:14px"><button class="btn" data-a="map">Kartalle</button></div>`,'panel','left:40px;top:40px;width:520px');on(d,'[data-a=map]',()=>go(MapScene()));uiPrimary=()=>go(MapScene());sfx.win();},
  draw(dt){sky(T,'#000000','#000099',1.4);sun(760,400,140);hills(420,160,'#0000aa',4);hills(470,80,'#333333',1);grid(480);
   for(let i=0;i<4;i++)pine(600+i*95,500,1,'#0f3b3a');
   guy(700,486,{...MIKA,mood:'laugh',arms:[2.45,-.3]});guy(790,486,{...RISTO,mood:'laugh',arms:[.3,-2.45]});snowfall(dt,T);}
