@@ -443,22 +443,22 @@ function Maasto(){
  enter(){const d=el('<button class="hop" data-s="L">VASEN</button><button class="hop" data-s="R" style="left:736px">OIKEA</button>');
   d.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ac();this.kick(b.dataset.s);}));},
  kick(s){if(this.done)return;
-  if(s===this.last){this.v*=.55;this.last=null;sfx.bad();this.pops.push({t:0,s:'Horjahdus!'});this.say=pick(['Vuorotellen, Risto!','Sukset ristiin!','Vasen, oikea, vasen...']);this.sayT=1.3;return;}
+  if(s===this.last){this.v*=.85;this.last=null;sfx.bad();this.pops.push({t:0,s:'Horjahdus!'});this.say=pick(['Vuorotellen, Risto!','Sukset ristiin!','Vasen, oikea, vasen...']);this.sayT=1.3;return;}
   const gap=this.t-this.lastT;this.last=s;this.lastT=this.t;
-  let b=1.15*(1-clamp(sl(this.x),0,.25));if(gap<.2)b*=.4;if(this.puhti<10)b*=.3;
-  this.v+=b;this.puhti=Math.max(0,this.puhti-3.2);this.ph=s==='L'?1:-1;tone(s==='L'?330:392,.05,'square',.03);},
+  let b=1.35*(1-clamp(sl(this.x),0,.2));if(gap<.12)b*=.5;if(this.puhti<10)b*=.6;
+  this.v+=b;this.puhti=Math.max(0,this.puhti-2);this.ph=s==='L'?1:-1;tone(s==='L'?330:392,.05,'square',.03);},
  key(c){if(c==='ArrowLeft'||c==='KeyA')this.kick('L');if(c==='ArrowRight'||c==='KeyD')this.kick('R');},
  tap(x){this.kick(x<W/2?'L':'R');},
  update(dt){this.t+=dt;const s=sl(this.x);
   this.v=Math.max(0,this.v+(-s*9.8*(s>0?.35:.6)-.3-.15*this.v)*dt);this.x+=this.v*dt;
-  const idle=this.t-this.lastT>.7;this.puhti=Math.min(100,this.puhti+(idle?9:1.5)*dt);
+  const idle=this.t-this.lastT>.5;this.puhti=Math.min(100,this.puhti+(idle?14:4)*dt);
   this.sw+=((idle?0:this.ph)-this.sw)*Math.min(1,dt*10);
-  const pv=clamp(8.5-sl(this.px)*12,5.5,11.5);this.px+=pv*dt;
+  const pv=clamp(7.5-sl(this.px)*10,4.5,9);this.px+=pv*dt;
   this.sayT-=dt;this.pT-=dt;if(this.sayT<=0&&Math.random()<dt*.2){this.say=pick(MIKAL);this.sayT=2.2;}
   if(this.pT<=0&&Math.abs(this.px-this.x)<6&&Math.random()<dt*.6){this.pSay=pick(['Päivää pojat!','Latu on hyvässä kunnossa!','Vasen, oikea – ei se oo vaikeeta.','Kahvit laavulla!']);this.pT=2;}
   if(this.puhti<10&&this.sayT<=0){this.say='Puhti loppu! Liu\'u alamäessä, niin palautuu.';this.sayT=2.5;}
   this.pops=this.pops.filter(p=>(p.t+=dt)<.9);
-  if(this.x>=GOAL){const ahead=(GOAL-this.px)/8.5;const st=ahead>6?3:ahead>2.5?2:1;finish(this,true,st,'Laavulla ennen Perttiä!',`Ehdit Kiilopään laavulle ${ahead.toFixed(1)} sekuntia ennen Perttiä. Pertti kättelee ja tarjoaa termarikahvit. Mika saapuu perässä ja kysyy, missä makkarat on.`);}
+  if(this.x>=GOAL){const ahead=(GOAL-this.px)/7.5;const st=ahead>25?3:ahead>10?2:1;finish(this,true,st,'Laavulla ennen Perttiä!',`Ehdit Kiilopään laavulle ${ahead.toFixed(1)} sekuntia ennen Perttiä. Pertti kättelee ja tarjoaa termarikahvit. Mika saapuu perässä ja kysyy, missä makkarat on.`);}
   else if(this.px>=GOAL){finish(this,false,0,'Pertti ehti ensin',`Pertti, 78 v, on jo laavulla keittämässä kahvia, kun teillä on ${Math.round((GOAL-this.x)/GOAL*50)/10} km jäljellä. Vasen, oikea – vuorotellen ja tasaisesti.`);}
  },
  draw(dt){const t=T,cx=this.x,y0=h(cx);const sy=wx=>BASE-(h(wx)-y0)*SC,sx=wx=>CX+(wx-cx)*SC;
